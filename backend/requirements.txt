@@ -1,0 +1,21 @@
+# NeuroRoute backend — runtime dependencies (pinned versions verified 3 Dec 2026)
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.9
+structlog==26.1.0
+PyYAML==6.0.4
+httpx==0.29.0
+openai==3.63.0
+numpy==2.5.5
+scikit-learn==1.9.1
+faiss-cpu==1.16.0
+# SpectoV HR system
+alembic==1.20.1
+argon2-cffi==25.1.0
+psycopg[binary]==3.3.9
+python-multipart==0.0.34
+opentelemetry-api<1.46
+pypdf>=5
+fpdf2>=2.8              # generated HR letters as PDF
