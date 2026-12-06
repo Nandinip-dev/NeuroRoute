@@ -91,3 +91,18 @@ export function Logo({ size = 20 }: { size?: number }) {
     </svg>
   );
 }
+
+/** The product mark on its brand tile: NeuroRoute's branching route (one input, three model tiers, the chosen path bold).
+ *  Used for SpectoV HR so the product and its engine share one symbol. */
+export function BrandMark({ size = 24 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <rect width="24" height="24" rx="6" fill="var(--color-s1-solid)" />
+      <path d="M8.4 12H16.2M8.4 12c2.6 0 2.6 5.6 5.6 5.6h2.2" stroke="white" strokeOpacity=".45" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+      <path d="M6 12h2.4c2.6 0 2.6-5.6 5.6-5.6h2.2" stroke="white" strokeWidth="1.9" fill="none" strokeLinecap="round" />
+      <circle cx="6" cy="12" r="2.1" fill="white" />
+      <circle cx="17.6" cy="6.4" r="1.9" fill="white" />
+      <circle cx="17.6" cy="12" r="1.35" fill="white" fillOpacity=".45" /><circle cx="17.6" cy="17.6" r="1.35" fill="white" fillOpacity=".45" />
+    </svg>
+  );
+}

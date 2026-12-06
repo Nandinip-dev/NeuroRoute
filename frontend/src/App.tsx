@@ -72,7 +72,7 @@ export default function App() {
           <Logo size={22} />
           <span>
             <span className="block text-[13px] font-semibold tracking-tight text-ink">NeuroRoute</span>
-            <span className="block text-[11px] leading-tight text-ink2">Engine console</span>
+            <span className="block text-xs leading-tight text-ink2">Engine console</span>
           </span>
         </a>
         <nav className="mt-3 space-y-px lg:mt-1">
@@ -81,7 +81,7 @@ export default function App() {
             const active = page === k;
             return (
               <div key={k}>
-                {g && g !== pg && <div className="mb-1 mt-4 px-2 text-[10px] font-medium uppercase tracking-[0.1em] text-ink3">{g}</div>}
+                {g && g !== pg && <div className="mb-1 mt-4 px-2 text-xs font-medium uppercase tracking-[0.1em] text-ink3">{g}</div>}
                 <a href={`#${k}`} aria-current={active ? "page" : undefined}
                   className={`group flex h-8 items-center gap-2.5 rounded-md px-2 text-[13px] transition-colors ${active ? "bg-raised text-ink shadow-[inset_2px_0_0_var(--color-s1)]" : "text-ink2 hover:bg-raised/60 hover:text-ink"}`}>
                   <Icon name={PAGES[k].icon} size={15} className={active ? "text-s1" : "text-ink3 group-hover:text-ink2"} />
@@ -93,10 +93,10 @@ export default function App() {
         </nav>
         <a href="#/ai" className="mt-6 flex items-center gap-2.5 rounded-md border border-line bg-sunken px-2.5 py-2 text-[12px] text-ink2 transition-colors hover:border-line-hover hover:text-ink">
           <Icon name="external" size={14} className="shrink-0 text-s1" />
-          <span><span className="block font-medium text-ink">Back to SpectoV HR system</span><span className="block text-[11px] leading-tight">The HR product this engine serves</span></span>
+          <span><span className="block font-medium text-ink">Back to SpectoV HR system</span><span className="block text-xs leading-tight">The HR product this engine serves</span></span>
         </a>
         {c && (
-          <div className="mt-8 space-y-2 rounded-md border border-line bg-sunken p-2.5 text-[11px] text-ink2 lg:mt-auto">
+          <div className="mt-8 space-y-2 rounded-md border border-line bg-sunken p-2.5 text-xs text-ink2 lg:mt-auto">
             <div className="flex items-center gap-2">
               <span className={`h-1.5 w-1.5 rounded-full ${sim ? "bg-warn" : "bg-good"}`} />
               <span className="font-medium text-ink">{sim ? "Demo mode" : "Live"}</span>
@@ -106,7 +106,7 @@ export default function App() {
             {c.fallback_reasons.length > 0 && <p className="text-warn-ink" title={c.fallback_reasons.join("; ")}>Fell back to demo mode: {c.fallback_reasons[0]}</p>}
             <details>
               <summary className="cursor-pointer hover:text-ink">Routing settings</summary>
-              <div className="mono mt-1.5 space-y-0.5 text-[10.5px]">
+              <div className="mono mt-1.5 space-y-0.5 text-xs">
                 <div>policy {c.routing_policy}{c.calibrated ? " · calibrated" : ""}</div>
                 <div>accept ≥ {c.confidence_thresholds.high} · escalate &lt; {c.confidence_thresholds.low}</div>
                 <div>max escalations {c.max_escalations}</div>

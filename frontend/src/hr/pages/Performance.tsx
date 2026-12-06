@@ -88,7 +88,7 @@ function Goals({ scope, employeeId }: { scope: "mine" | "team"; employeeId?: num
         <SimpleTable rows={r.data ?? []} rowKey={(g) => g.id} onRow={setEdit} empty={scope === "team" && !employeeId ? "No team goals yet. Pick someone from the reviews above to add one." : "No goals yet."}
           columns={[
             ...(scope === "team" ? [{ key: "e", label: "Employee", render: (g: Goal) => <Person p={g.employee} /> }] : []),
-            { key: "t", label: "Goal", render: (g) => <div><div>{g.title}</div><div className="text-[11px] text-ink2">{label(g.category)}{g.metric ? ` · ${g.metric}` : ""}</div></div> },
+            { key: "t", label: "Goal", render: (g) => <div><div>{g.title}</div><div className="text-xs text-ink2">{label(g.category)}{g.metric ? ` · ${g.metric}` : ""}</div></div> },
             { key: "p", label: "Progress", render: (g) => g.progress_pct !== null ? (
               <div className="flex min-w-[120px] items-center gap-2"><div className="h-1.5 flex-1 rounded bg-raised"><div className="h-full rounded bg-s1" style={{ width: `${g.progress_pct}%` }} /></div><span className="num text-xs text-ink2">{g.current_value}/{g.target_value}{g.unit ? ` ${g.unit}` : ""}</span></div>
             ) : <span className="text-ink2">–</span> },
@@ -224,7 +224,7 @@ function Cycles() {
       {r.loading && !r.data ? <Loading /> : (
         <SimpleTable rows={r.data ?? []} rowKey={(c) => c.id} empty="No cycles yet."
           columns={[
-            { key: "n", label: "Cycle", render: (c) => <div><div>{c.name}</div><div className="text-[11px] text-ink2">{fmtDate(c.start_date)} – {fmtDate(c.end_date)}</div></div> },
+            { key: "n", label: "Cycle", render: (c) => <div><div>{c.name}</div><div className="text-xs text-ink2">{fmtDate(c.start_date)} – {fmtDate(c.end_date)}</div></div> },
             { key: "d", label: "Deadlines", render: (c) => <div className="text-xs text-ink2">Self {fmtDate(c.self_review_due)}<br />Manager {fmtDate(c.manager_review_due)}</div> },
             { key: "p", label: "Reviews", render: (c) => <span className="num">{c.completed}/{c.reviews} completed</span> },
             { key: "s", label: "Stage", render: (c) => <Pill status={c.status} /> },

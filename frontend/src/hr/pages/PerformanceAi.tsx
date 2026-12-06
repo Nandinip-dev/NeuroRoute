@@ -42,16 +42,16 @@ export function PerfPrep({ employeeId, cycleId, onClose, onUse }: { employeeId: 
             <Panel title="Goals" sub={s.weighted_completion_pct !== null ? `Weighted completion of measurable goals (${s.measured_weight_pct}% of the total weight)` : "No measurable goals"}>
               {s.weighted_completion_pct !== null && <div className="mb-2"><ScoreBar value={s.weighted_completion_pct} label="Weighted goal completion" /></div>}
               <SimpleTable rows={s.goals} rowKey={(g) => g.title} empty="No goals recorded." columns={[
-                { key: "t", label: "Goal", render: (g) => <span className="text-[13px]">{g.title}{g.measure ? <span className="block text-[11px] text-ink2">{g.measure}</span> : null}</span> },
+                { key: "t", label: "Goal", render: (g) => <span className="text-[13px]">{g.title}{g.measure ? <span className="block text-xs text-ink2">{g.measure}</span> : null}</span> },
                 { key: "w", label: "Weight", render: (g) => `${g.weight}%`, align: "r" },
                 { key: "s", label: "Status", render: (g) => <Badge tone={g.status === "completed" ? "real" : g.status === "on_track" ? "neutral" : "warn"}>{label(g.status)}{g.progress_pct !== null ? ` · ${g.progress_pct}%` : ""}</Badge> },
               ]} />
             </Panel>
             <Panel title="Skills and learning">
               <div className="space-y-2 text-[13px]">
-                <div><div className="mb-1 text-[11px] text-ink2">Strengths (level 4+)</div><Chips items={s.strengths.map((x) => `${x.skill} ${x.level}/5`)} tone="real" /></div>
-                <div><div className="mb-1 text-[11px] text-ink2">Development opportunities (below target)</div><Chips items={s.skill_gaps.map((x) => `${x.skill} ${x.level}→${x.target}`)} tone="warn" /></div>
-                <div><div className="mb-1 text-[11px] text-ink2">Suggested courses</div>
+                <div><div className="mb-1 text-xs text-ink2">Strengths (level 4+)</div><Chips items={s.strengths.map((x) => `${x.skill} ${x.level}/5`)} tone="real" /></div>
+                <div><div className="mb-1 text-xs text-ink2">Development opportunities (below target)</div><Chips items={s.skill_gaps.map((x) => `${x.skill} ${x.level}→${x.target}`)} tone="warn" /></div>
+                <div><div className="mb-1 text-xs text-ink2">Suggested courses</div>
                   {s.course_suggestions.length ? <ul className="text-[13px]">{s.course_suggestions.map((c) => <li key={`${c.course_id}-${c.skill}`}>• {c.course} <span className="text-ink2">({c.hours} h, for {c.skill})</span></li>)}</ul> : <span className="text-xs text-ink2">No matching course in the catalogue</span>}</div>
                 <div className="text-xs text-ink2">Completed: {s.completed_courses.join(", ") || "none"}{s.certifications.length ? ` · Certifications: ${s.certifications.join(", ")}` : ""}</div>
               </div>

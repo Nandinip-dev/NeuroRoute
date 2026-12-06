@@ -12,10 +12,12 @@
   --color-line-hover: #36424F;
   --color-ink: #E8EDF4;       /* primary text */
   --color-ink2: #929EAD;      /* secondary text */
-  --color-ink3: #6F7B8B;      /* tertiary: axis ticks, placeholders (decorative only) */
+  --color-ink3: #7D8898;      /* tertiary: labels, hints, axis ticks (>=4.5:1 on panel and raised) */
   --color-s1: #4F8CFF;        /* interaction accent */
   --color-accent: #4F8CFF;
   --color-s1-hover: #6A9DFF;
+  --color-s1-solid: #2F6FE4;      /* filled buttons and chat bubbles: white text at 4.6:1 */
+  --color-s1-solid-hover: #2A63D1;
   --color-s1-ink: #8DB4FF;    /* accent text on a tinted chip */
   --color-good: #22A06B;
   --color-good-ink: #4CC38A;
@@ -49,7 +51,7 @@
   --color-fixed: #6B7685;
   --font-sans: "Geist Variable", "Geist", "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --text-2xs: 11px;
+  --text-2xs: 12px;
   --text-2xs--line-height: 16px;
 }
 
@@ -75,10 +77,12 @@
   --color-line-hover: #C3CBD5;
   --color-ink: #0E1621;
   --color-ink2: #586474;
-  --color-ink3: #8A94A3;
+  --color-ink3: #667080;      /* >=4.5:1 on white and on the page */
   --color-s1: #2C6BE8;
   --color-accent: #2C6BE8;
   --color-s1-hover: #1F59CC;
+  --color-s1-solid: #2C6BE8;
+  --color-s1-solid-hover: #1F59CC;
   --color-s1-ink: #1D55C4;
   --color-good: #1B8556;
   --color-good-ink: #146B45;
@@ -124,6 +128,17 @@ body {
 .num, td, .tabular { font-variant-numeric: tabular-nums; }
 /* headings: tighter tracking as size grows, balanced line breaks */
 h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
+/* short body copy avoids one-word last lines; long prose and code keep the default wrap */
+p, li, figcaption, [role="status"] { text-wrap: pretty; }
+/* images get a neutral hairline so their edges don't melt into the surface */
+img { outline: 1px solid rgba(0, 0, 0, 0.1); outline-offset: -1px; }
+:root:not([data-theme="light"]) img { outline-color: rgba(255, 255, 255, 0.1); }
+/* small icon buttons keep a 40px hit area without growing visually */
+.nr-hit { position: relative; }
+.nr-hit::before { content: ""; position: absolute; inset: 50% auto auto 50%; width: max(100%, 40px); height: max(100%, 40px); transform: translate(-50%, -50%); }
+/* buttons give under the finger; colour and press share one interruptible transition */
+.nr-press { transition-property: color, background-color, border-color, opacity, transform; transition-duration: 150ms; transition-timing-function: ease-out; }
+.nr-press:not(:disabled):active { transform: scale(0.97); }
 .mono { font-family: var(--font-mono); font-size: 0.92em; letter-spacing: -0.01em; }
 ::selection { background: var(--nr-select); }
 
@@ -214,3 +229,43 @@ select.nr-input option { background: var(--color-panel); }
 .wp-dots > span:nth-child(2) { animation-delay: 0.15s; } .wp-dots > span:nth-child(3) { animation-delay: 0.3s; }
 @keyframes wp-dot { 0%, 60%, 100% { opacity: 0.35; transform: none; } 30% { opacity: 1; transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .wp-dots > span { animation: none; } }
+
+/* ----- Sign-in hero (built from the MotionSites "Agent Wave" design): always dark, whatever the app theme ----- */
+.ms-hero { background: #000; color: #fff; }
+.ms-hero em.ms-serif { font-family: "Instrument Serif", "Times New Roman", serif; font-style: italic; font-weight: 400; font-size: 1.08em; letter-spacing: -0.02em; color: #a7b4c8; }
+.ms-hero .ms-line { display: block; overflow: hidden; padding: 0.06em 0.15em 0.14em; }
+.ms-grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E"); opacity: .07; mix-blend-mode: overlay; }
+/* liquid-glass buttons with a shine that sweeps across on hover */
+.ms-btn { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 7px; font-size: 14px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap;
+  transition-property: background, border-color, box-shadow, color, transform; transition-duration: .35s, .35s, .35s, .35s, .15s; transition-timing-function: ease; }
+.ms-btn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 20%, rgba(255,255,255,.45) 48%, transparent 76%); transform: translateX(-130%); transition: transform .65s ease; pointer-events: none; }
+.ms-btn:hover::after { transform: translateX(130%); }
+.ms-btn:active { transform: scale(.97); }
+.ms-btn-solid { color: #111; border: 1px solid #fff; background: linear-gradient(180deg, #fff 0%, #e7e7e7 48%, #cfcfcf 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.95); }
+.ms-btn-solid:hover { background: linear-gradient(180deg, #fff 0%, #f3f6ff 42%, #d5def2 100%); border-color: #f2f6ff; box-shadow: inset 0 1px 0 #fff, 0 0 26px rgba(186,208,255,.4), 0 8px 18px rgba(255,255,255,.14); }
+.ms-btn-ghost { color: #fff; border: 1px solid rgba(198,198,198,.55); background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(0,0,0,.5) 46%, rgba(150,170,200,.1)); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.ms-btn-ghost::after { background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.16) 50%, transparent 70%); }
+.ms-btn-ghost:hover { border-color: rgba(220,230,255,.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 24px rgba(170,200,255,.28); }
+.ms-hero :focus-visible { outline-color: #fff; }
+.ms-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 5px; font-size: 12.5px; letter-spacing: -0.01em; color: #f2f2f2; background: linear-gradient(90deg, #6f6f6f 0%, #2a2a2a 52%, #0a0a0a 100%); }
+/* staggered entrance: each element sets --d; resting state is visible, so the page is never blank if animations fail */
+.ms-appear { animation-duration: 1.05s; animation-fill-mode: both; animation-timing-function: cubic-bezier(.16,1,.3,1); animation-delay: var(--d, .08s); }
+@keyframes ms-scale { from { opacity: 0; transform: scale(.84); } }
+@keyframes ms-soft { from { opacity: 0; transform: translateY(14px); } }
+@keyframes ms-mask { from { opacity: 0; transform: translateY(40%); } }
+@keyframes ms-pop { 0% { opacity: 0; transform: scale(.9); } 70% { opacity: 1; transform: scale(1.03); } }
+@keyframes ms-btn-in { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+@keyframes ms-side { from { opacity: 0; transform: translateX(22px); } }
+@keyframes ms-stat { from { opacity: 0; transform: translateY(20px); } }
+@keyframes ms-star { 0% { transform: scale(.2) rotate(-50deg); } 65% { transform: scale(1.2) rotate(8deg); } }
+@keyframes ms-em { from { opacity: .35; filter: blur(4px); } }
+@keyframes ms-video { from { opacity: 0; transform: scale(1.06); } }
+.ms-a-scale { animation-name: ms-scale; } .ms-a-soft { animation-name: ms-soft; } .ms-a-mask { display: block; animation-name: ms-mask; }
+.ms-a-pop { animation-name: ms-pop; } .ms-a-btn { animation-name: ms-btn-in; } .ms-a-side { animation-name: ms-side; } .ms-a-stat { animation-name: ms-stat; }
+.ms-star { animation: ms-star .9s cubic-bezier(.16,1,.3,1) .28s both; filter: drop-shadow(0 0 3px rgba(255,255,255,.45)); }
+.ms-hero em.ms-serif { animation: ms-em 1.2s ease-out .72s both; }
+.ms-video { animation: ms-video 1.6s cubic-bezier(.16,1,.3,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .ms-appear, .ms-star, .ms-hero em.ms-serif, .ms-video { animation: none !important; }
+  .ms-btn, .ms-btn::after { transition: none !important; }
+}

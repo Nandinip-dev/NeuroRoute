@@ -36,13 +36,13 @@ export default function HowItWorks() {
             <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-line2 px-4 py-3" role="radiogroup" aria-label="Example questions">
               {groups.map((g) => (
                 <div key={g} className="flex min-w-0 flex-wrap items-center gap-1">
-                  <span className="mr-1 w-full text-[10px] font-medium uppercase tracking-[0.1em] text-ink3 sm:w-auto">{g}</span>
+                  <span className="mr-1 w-full text-xs font-medium uppercase tracking-[0.1em] text-ink3 sm:w-auto">{g}</span>
                   {w.data!.items.map((it, i) => it.group !== g ? null : (
                     <button key={it.key} role="radio" aria-checked={i === active} onClick={() => setActive(i)} title={it.query}
                       className={`flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-left transition-colors ${i === active ? "border-s1/60 bg-s1/[0.08]" : "border-line bg-sunken hover:border-line-hover hover:bg-raised"}`}>
                       <Icon name={ICON[it.key] ?? "dot"} size={13} className={i === active ? "text-s1" : "text-ink3"} />
                       <span className={`text-[12.5px] ${i === active ? "text-ink" : "text-ink2"}`}>{it.title}</span>
-                      <span className="inline-flex items-center gap-1 text-[10.5px] text-ink3">
+                      <span className="inline-flex items-center gap-1 text-xs text-ink3">
                         {it.final_role && <span className="h-2 w-[3px] rounded-sm" style={{ background: ROLE_COLOR[it.final_role] }} />}
                         {ROLE_SHORT[it.final_role ?? ""] ?? "–"}{it.escalations ? <span className="text-warn">↑</span> : null}
                       </span>
@@ -70,7 +70,7 @@ export default function HowItWorks() {
           ["3", "Check, then escalate if needed", "Independent checks score the answer. If confidence is high it goes out; if not, a checker reviews it or a bigger model takes over, within the budget."],
         ].map(([n, t, d]) => (
           <div key={n} className="bg-panel p-4">
-            <div className="flex items-center gap-2 text-[13px] font-medium text-ink"><span className="mono flex h-5 w-5 items-center justify-center rounded border border-line text-[11px] text-ink2">{n}</span>{t}</div>
+            <div className="flex items-center gap-2 text-[13px] font-medium text-ink"><span className="mono flex h-5 w-5 items-center justify-center rounded border border-line text-xs text-ink2">{n}</span>{t}</div>
             <p className="mt-1.5 text-xs leading-relaxed text-ink2">{d}{n === "3" && w.data?.simulated ? " In this demo the models are simulated, so costs and times are illustrative." : ""}</p>
           </div>
         ))}
@@ -93,7 +93,7 @@ function Summary({ item }: { item: Item }) {
       {parts.map(([k, v], i) => (
         // with five items, the last one fills the gap left on 2- and 3-column rows
         <div key={k} className={`bg-panel px-3 py-2 ${parts.length === 5 && i === 4 ? "col-span-2 xl:col-span-1" : ""}`}>
-          <dt className="text-[11px] text-ink2">{k}</dt>
+          <dt className="text-xs text-ink2">{k}</dt>
           <dd className="num mt-0.5 truncate text-[13px] text-ink" title={typeof v === "string" ? v : undefined}>{v}</dd>
         </div>
       ))}

@@ -96,16 +96,16 @@ export function ApplicationMatch({ appId }: { appId: number }) {
         <span className="text-xs font-semibold text-ink">Skills match</span>
         <div className="flex-1"><ScoreBar value={d.score} label="Match score" /></div>
       </div>
-      <div className="mt-1 flex flex-wrap gap-3 text-[11px] text-ink2"><span>Skills {d.breakdown.skills}%</span><span>Experience {d.breakdown.experience}%</span><span>Requirements {d.breakdown.requirements}%</span><span>· {d.experience.detail}</span></div>
+      <div className="mt-1 flex flex-wrap gap-3 text-xs text-ink2"><span>Skills {d.breakdown.skills}%</span><span>Experience {d.breakdown.experience}%</span><span>Requirements {d.breakdown.requirements}%</span><span>· {d.experience.detail}</span></div>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">
-        <div><div className="mb-1 text-[11px] text-ink2">Found</div><Chips items={d.matched_skills} tone="real" /></div>
-        <div><div className="mb-1 text-[11px] text-ink2">Not found in CV or skills</div><Chips items={d.missing_skills} tone="warn" /></div>
+        <div><div className="mb-1 text-xs text-ink2">Found</div><Chips items={d.matched_skills} tone="real" /></div>
+        <div><div className="mb-1 text-xs text-ink2">Not found in CV or skills</div><Chips items={d.missing_skills} tone="warn" /></div>
       </div>
       {d.missing_qualifications.length > 0 && (
-        <div className="mt-2"><div className="mb-0.5 text-[11px] text-ink2">Requirements not evidenced in the CV</div>
+        <div className="mt-2"><div className="mb-0.5 text-xs text-ink2">Requirements not evidenced in the CV</div>
           <ul className="text-xs text-ink">{d.missing_qualifications.map((q) => <li key={q}>• {q}</li>)}</ul></div>
       )}
-      {d.other_skills.length > 0 && <div className="mt-2 text-[11px] text-ink2">Other skills in the CV: {d.other_skills.join(", ")}</div>}
+      {d.other_skills.length > 0 && <div className="mt-2 text-xs text-ink2">Other skills in the CV: {d.other_skills.join(", ")}</div>}
       <Method>{d.method} Not used: {d.not_used.join(", ")}. {d.advisory}</Method>
       <div className="mt-2">
         {!qs ? <Button icon="sparkle" disabled={busy} onClick={async () => { const r = await run(() => http.post<Questions>(`${V1}/ai/applications/${appId}/interview-questions`)); if (r) setQs(r); }}>{busy ? "Preparing…" : "Interview questions"}</Button> : (

@@ -85,7 +85,7 @@ export default function CommandPalette({ me, icons, onTheme }: { me: Me; icons: 
           <input ref={input} autoFocus value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={onKey} placeholder={canAsk ? "Search pages and people, or ask a question…" : "Search pages and people…"}
             role="combobox" aria-expanded aria-controls="nr-palette-list" aria-activedescendant={items[sel] ? `nr-pal-${items[sel].id}` : undefined}
             className="nr-bare h-14 min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink3" />
-          <kbd className="mono rounded border border-line px-1.5 py-0.5 text-[10.5px] text-ink3">Esc</kbd>
+          <kbd className="mono rounded border border-line px-1.5 py-0.5 text-xs text-ink3">Esc</kbd>
         </div>
         <ul ref={list} id="nr-palette-list" role="listbox" className="max-h-[52vh] overflow-y-auto p-2">
           {items.length === 0 && <li className="px-3 py-10 text-center text-[13px] text-ink2">Nothing matches “{q}”.</li>}
@@ -94,7 +94,7 @@ export default function CommandPalette({ me, icons, onTheme }: { me: Me; icons: 
             const on = i === sel;
             return (
               <li key={it.id} role="presentation">
-                {head && <div className="mono px-3 pb-1 pt-3 text-[10.5px] uppercase tracking-[0.08em] text-ink3 first:pt-1">{head}</div>}
+                {head && <div className="mono px-3 pb-1 pt-3 text-xs uppercase tracking-[0.08em] text-ink3 first:pt-1">{head}</div>}
                 <div id={`nr-pal-${it.id}`} role="option" aria-selected={on} data-i={i} onMouseMove={() => setSel(i)} onClick={() => pick(i)}
                   className={`relative flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors ${on ? "bg-raised" : ""}`}>
                   {on && <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-s1" aria-hidden />}
@@ -102,7 +102,7 @@ export default function CommandPalette({ me, icons, onTheme }: { me: Me; icons: 
                     : <span className={`grid h-[26px] w-[26px] shrink-0 place-items-center rounded-md border ${it.group === "Ask" ? "border-s1/40 bg-s1/10 text-s1" : "border-line bg-sunken text-ink2"}`}><Icon name={it.icon ?? "dot"} size={13} /></span>}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[13.5px] text-ink">{it.label}</span>
-                    {it.hint && <span className="block truncate text-[11.5px] text-ink2">{it.hint}</span>}
+                    {it.hint && <span className="block truncate text-xs text-ink2">{it.hint}</span>}
                   </span>
                   {on && <Icon name="chevron" size={12} className="text-ink3" />}
                 </div>
@@ -110,7 +110,7 @@ export default function CommandPalette({ me, icons, onTheme }: { me: Me; icons: 
             );
           })}
         </ul>
-        <div className="flex items-center gap-4 border-t border-line2 px-4 py-2 text-[11px] text-ink3">
+        <div className="flex items-center gap-4 border-t border-line2 px-4 py-2 text-xs text-ink3">
           <span className="inline-flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> move</span>
           <span className="inline-flex items-center gap-1"><Kbd>↵</Kbd> open</span>
           <span className="ml-auto inline-flex items-center gap-1"><Kbd>Ctrl</Kbd><Kbd>K</Kbd> anywhere</span>
@@ -121,4 +121,4 @@ export default function CommandPalette({ me, icons, onTheme }: { me: Me; icons: 
 }
 
 export const Kbd = ({ children }: { children: React.ReactNode }) =>
-  <kbd className="mono inline-grid min-w-[18px] place-items-center rounded border border-line bg-sunken px-1 text-[10px] leading-[16px] text-ink2">{children}</kbd>;
+  <kbd className="mono inline-grid min-w-[18px] place-items-center rounded border border-line bg-sunken px-1 text-xs leading-[16px] text-ink2">{children}</kbd>;

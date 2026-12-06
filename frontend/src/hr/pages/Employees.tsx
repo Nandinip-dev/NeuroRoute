@@ -186,7 +186,7 @@ export function EmployeeDetail({ id, self = false }: { id: number; self?: boolea
             <KVList rows={[["Personal email", e.personal.personal_email], ["Personal phone", e.personal.personal_phone], ["Address", [e.personal.address_line, e.personal.city, e.personal.state, e.personal.postal_code].filter(Boolean).join(", ")],
               ["Marital status", e.personal.marital_status], ["Nationality", e.personal.nationality], ["National ID", <span className="mono">{e.personal.national_id}</span>],
               ["Bank", e.personal.bank_name], ["Account", <span className="mono">{e.personal.bank_account}</span>], ["IFSC", e.personal.bank_ifsc]]} />
-            <p className="mt-3 text-[11px] text-ink3">ID and bank numbers are masked on screen. Payroll uses the full values server-side.</p>
+            <p className="mt-3 text-xs text-ink3">ID and bank numbers are masked on screen. Payroll uses the full values server-side.</p>
           </Panel>
           <Panel title="Emergency contacts" right={(isSelf || (can("employee.personal.read") && can("employee.write"))) && <Button icon="plus" onClick={() => setEdit("contact")}>Add</Button>}>
             <SimpleTable rows={e.emergency_contacts ?? []} empty="No emergency contacts." columns={[

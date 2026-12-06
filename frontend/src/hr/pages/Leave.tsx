@@ -63,11 +63,11 @@ function Mine({ reloadKey, onOpen }: { reloadKey: number; onOpen: (id: number) =
           <button key={b.code} onClick={() => setLedger(b)} className="rounded-lg border border-line bg-panel px-3.5 py-3 text-left transition-colors hover:border-line-hover">
             <div className="flex items-center gap-1.5 text-xs text-ink2"><span className="h-2 w-2 rounded-full" style={{ background: SWATCH[b.color] ?? SWATCH.gray }} />{b.name}</div>
             <div className="num mt-1 text-xl font-semibold text-ink">{Number(b.available)}<span className="ml-1 text-xs font-normal text-ink2">available</span></div>
-            <div className="mt-0.5 text-[11px] text-ink2">{Number(b.used)} used{Number(b.pending) ? ` · ${Number(b.pending)} pending` : ""}{Number(b.annual_quota) ? ` · ${Number(b.annual_quota)}/yr` : ""}</div>
+            <div className="mt-0.5 text-xs text-ink2">{Number(b.used)} used{Number(b.pending) ? ` · ${Number(b.pending)} pending` : ""}{Number(b.annual_quota) ? ` · ${Number(b.annual_quota)}/yr` : ""}</div>
           </button>
         ))}
       </div>
-      {data && <p className="text-[11px] text-ink3">{data.label}. Select a balance to see every credit and debit behind it.</p>}
+      {data && <p className="text-xs text-ink3">{data.label}. Select a balance to see every credit and debit behind it.</p>}
       <SectionRequests view="mine" reloadKey={reloadKey} onOpen={onOpen} />
       {ledger && me.employee && <Ledger emp={me.employee.id} bal={ledger} onClose={() => setLedger(null)} />}
     </div>
@@ -105,7 +105,7 @@ function Requests({ view, reloadKey, onOpen }: { view: string; reloadKey: number
         { key: "t", label: "Type", render: (r) => <span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: SWATCH[r.color] ?? SWATCH.gray }} />{r.leave_type}</span> },
         { key: "d", label: "Dates", sort: "start_date", render: (r) => <>{fmtDate(r.start_date, { day: "numeric", month: "short" })}{r.end_date !== r.start_date && ` – ${fmtDate(r.end_date, { day: "numeric", month: "short" })}`}{r.half_day && " (half day)"}</> },
         { key: "n", label: "Days", align: "r", render: (r) => Number(r.days) },
-        { key: "s", label: "Status", render: (r) => <span className="inline-flex flex-wrap items-center gap-1.5"><Pill status={r.status} />{r.status === "pending" && r.step_label && <span className="text-[11px] text-ink2">with {r.step_label}</span>}</span> },
+        { key: "s", label: "Status", render: (r) => <span className="inline-flex flex-wrap items-center gap-1.5"><Pill status={r.status} />{r.status === "pending" && r.step_label && <span className="text-xs text-ink2">with {r.step_label}</span>}</span> },
         { key: "a", label: "Applied", sort: "applied", render: (r) => <span className="text-ink2">{fmtDateTime(r.applied_at)}</span> },
         ...(view === "approvals" ? [{ key: "x", label: "", render: (r: Req) => r.can_act ? <Badge tone="accent">Your action</Badge> : null }] : []),
       ]} />
@@ -132,7 +132,7 @@ function Apply({ onClose, onDone }: { onClose: () => void; onDone: () => void })
       <div className="grid gap-3 sm:grid-cols-2">
         {people && <Field label="On behalf of" className="sm:col-span-2" hint="HR only. Leave empty to apply for yourself."><Select value={v.employee_id} onChange={(x) => setV({ ...v, employee_id: x })} placeholder="Myself" options={people.map((p) => ({ value: p.id, label: `${p.name} (${p.code})` }))} /></Field>}
         <Field label="Leave type" required className="sm:col-span-2"><Select value={v.leave_type_id} onChange={(x) => setV({ ...v, leave_type_id: x })} placeholder="Choose" options={types.map((t) => ({ value: t.id, label: t.name }))} /></Field>
-        {lt && <p className="-mt-1 text-[11px] text-ink2 sm:col-span-2">{lt.description}</p>}
+        {lt && <p className="-mt-1 text-xs text-ink2 sm:col-span-2">{lt.description}</p>}
         <Field label="From" required><Input type="date" value={v.start_date} onChange={(e) => setV({ ...v, start_date: e.target.value, end_date: e.target.value > v.end_date ? e.target.value : v.end_date })} /></Field>
         <Field label="To" required><Input type="date" value={v.half_day ? v.start_date : v.end_date} disabled={v.half_day} min={v.start_date} onChange={(e) => setV({ ...v, end_date: e.target.value })} /></Field>
         {lt?.allow_half_day && <div className="sm:col-span-2"><Check checked={v.half_day} onChange={(x) => setV({ ...v, half_day: x })}>Half day</Check></div>}
@@ -178,7 +178,7 @@ function RequestDrawer({ id, onClose, onChange }: { id: number; onClose: () => v
                 const current = r.status === "pending" && r.current_step === s.step;
                 return (
                   <li key={s.step} className="flex items-start gap-2.5 text-[13px]">
-                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-[10px] ${done?.action === "approved" ? "border-good bg-good/15 text-good" : done?.action === "rejected" ? "border-crit bg-crit/15 text-crit" : current ? "border-s1 text-s1" : "border-line text-ink3"}`}>
+                    <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${done?.action === "approved" ? "border-good bg-good/15 text-good" : done?.action === "rejected" ? "border-crit bg-crit/15 text-crit" : current ? "border-s1 text-s1" : "border-line text-ink3"}`}>
                       {done ? <Icon name={done.action === "approved" ? "check" : "x"} size={10} /> : s.step}</span>
                     <span><span className="text-ink">{s.label}</span>{done && <span className="block text-xs text-ink2">{done.action} {done.by ? `by ${done.by}` : ""} · {fmtDateTime(done.at)}{done.comment ? ` · “${done.comment}”` : ""}</span>}
                       {current && <span className="block text-xs text-s1-ink">Waiting</span>}</span>
@@ -223,15 +223,15 @@ function Calendar() {
           const weekend = d.getDay() === 0 || d.getDay() === 6;
           return (
             <div key={i} className={`min-h-24 p-1.5 ${weekend ? "bg-sunken" : "bg-panel"}`}>
-              <div className={`mb-1 text-[11px] ${k === todayIso() ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-s1 font-semibold text-white" : "text-ink2"}`}>{d.getDate()}</div>
-              {hol && <div className="mb-1 truncate rounded bg-warn/15 px-1 text-[10.5px] text-warn-ink" title={hol.name}>{hol.name}</div>}
-              {evs.slice(0, 3).map((e) => <div key={e.id} title={`${e.employee.name}: ${e.leave_type} (${e.status})`} className={`mb-0.5 truncate rounded px-1 text-[10.5px] ${e.status === "pending" ? "border border-dashed" : ""}`} style={{ background: `${SWATCH[e.color] ?? SWATCH.gray}22`, color: "var(--color-ink)", borderColor: SWATCH[e.color] }}>{e.employee.name.split(" ")[0]}</div>)}
-              {evs.length > 3 && <div className="text-[10px] text-ink2">+{evs.length - 3} more</div>}
+              <div className={`mb-1 text-xs ${k === todayIso() ? "inline-flex h-5 w-5 items-center justify-center rounded-full bg-s1-solid font-semibold text-white" : "text-ink2"}`}>{d.getDate()}</div>
+              {hol && <div className="mb-1 truncate rounded bg-warn/15 px-1 text-xs text-warn-ink" title={hol.name}>{hol.name}</div>}
+              {evs.slice(0, 3).map((e) => <div key={e.id} title={`${e.employee.name}: ${e.leave_type} (${e.status})`} className={`mb-0.5 truncate rounded px-1 text-xs ${e.status === "pending" ? "border border-dashed" : ""}`} style={{ background: `${SWATCH[e.color] ?? SWATCH.gray}22`, color: "var(--color-ink)", borderColor: SWATCH[e.color] }}>{e.employee.name.split(" ")[0]}</div>)}
+              {evs.length > 3 && <div className="text-xs text-ink2">+{evs.length - 3} more</div>}
             </div>
           );
         })}
       </div>
-      <p className="mt-2 text-[11px] text-ink3">Dashed entries are still waiting for approval.</p>
+      <p className="mt-2 text-xs text-ink3">Dashed entries are still waiting for approval.</p>
     </Panel>
   );
 }

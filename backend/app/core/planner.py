@@ -9,6 +9,7 @@ it was skipped. Two policies share the same output format:
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +24,8 @@ from app.schemas.graph import ExecutionGraph, Node, NodeKind, NodeStatus
 
 TIER_ROLE = {1: "t1", 2: "t2", 3: "t3"}
 ROLE_TIER = {"t1": 1, "t2": 2, "t3": 3}
+# the question points at the attached image itself
+_ABOUT_IMAGE = re.compile(r"\b(this|these|attached|the (image|photo|picture|screenshot|scan|file))\b")
 
 
 TUNED_DIR = "tuned"
@@ -153,6 +156,13 @@ class Planner:
         widened = cls.data_need == "sql" and cls.is_enterprise and retrieve_with_sql
         if widened:
             cls = cls.model_copy(update={"data_need": "both"})
+        # a question about the attached image ("what does THIS payslip show?") is answered from the image itself:
+        # fetching company records would answer a different question
+        if (modal or {}).get("images") and "vision" in self.available and cls.data_need != "none" \
+                and _ABOUT_IMAGE.search(query.lower()):
+            cls = cls.model_copy(update={"data_need": "none"})
+            widened = False
+            reasons.append("question is about the attached image → the image is the evidence; no company data lookup")
         role = self.choose_role(cls, cx, reasons)
         inp, out = self.est_model_tokens(cls, query)
 

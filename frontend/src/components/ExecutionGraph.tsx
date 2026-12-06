@@ -274,7 +274,7 @@ export default function ExecutionGraph({ r, limited = false, autoPlay = true, co
         <input type="range" min={0} max={Math.round(total)} value={Math.round(t)} aria-label="Replay position"
           onChange={(e) => { armed.current = false; setPlaying(false); setT(Number(e.target.value)); }}
           className="h-1 min-w-24 flex-1 cursor-pointer accent-s1" />
-        <span className="num w-16 text-right text-[11px] text-ink2">{model.seq.filter((s) => doneIds.has(s.id)).length}/{model.seq.length} steps</span>
+        <span className="num w-16 text-right text-xs text-ink2">{model.seq.filter((s) => doneIds.has(s.id)).length}/{model.seq.length} steps</span>
         <span className="sr-only" aria-live="polite">{current ? `Running: ${current.title}` : finished ? "Replay finished" : ""}</span>
       </div>
 
@@ -287,7 +287,7 @@ export default function ExecutionGraph({ r, limited = false, autoPlay = true, co
         {model.seq.map((s) => <MobileRow key={s.id} s={s} state={live(s)} open={selected?.id === s.id} onOpen={() => setSel(selected?.id === s.id ? null : s.id)} r={r} limited={limited} />)}
       </ol>}
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-ink2">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink2">
         <LegendDot color="var(--color-s1)" label="executed path" />
         <LegendDot color={WARN} label="escalation" />
         <LegendDot color="var(--color-mute)" label="not used (dashed)" dashed />
@@ -307,7 +307,7 @@ export default function ExecutionGraph({ r, limited = false, autoPlay = true, co
                 <Meter label="Tokens" used={finished ? r.budget.spent_tokens : spent.tok} max={r.budget.max_tokens} fmt={compact} />
                 <Meter label="Model time" used={finished ? r.usage.latency_ms : spent.ms} max={r.budget.max_ms} fmt={ms} />
               </div>
-              {r.budget.exhausted_reason && <p className="mt-2 text-[11px] text-crit">Stopped: {r.budget.exhausted_reason}</p>}
+              {r.budget.exhausted_reason && <p className="mt-2 text-xs text-crit-ink">Stopped: {r.budget.exhausted_reason}</p>}
             </div>
           )}
           {limited && (
@@ -350,12 +350,12 @@ function Canvas({ model, live, doneIds, selected, onSelect, compactHeight }: {
         {/* lane guides */}
         {COLS.map((c, i) => (
           <div key={c} className="absolute top-0 bottom-0 border-l border-line2" style={{ left: i * colW, width: colW }}>
-            <div className="truncate px-2 pt-2 text-[10px] font-medium uppercase tracking-[0.08em] text-ink3">{c}</div>
+            <div className="truncate px-2 pt-2 text-xs font-medium uppercase tracking-[0.08em] text-ink3">{c}</div>
           </div>
         ))}
         {passY.slice(1).map((y, i) => (
           <div key={i} className="absolute left-0 right-0 border-t border-dashed border-line" style={{ top: y - passGap / 2 - 1 }}>
-            <span className="absolute -top-2 bg-sunken px-1.5 text-[10px] text-ink3" style={{ left: 5 * colW + 4 }}>
+            <span className="absolute -top-2 bg-sunken px-1.5 text-xs text-ink3" style={{ left: 5 * colW + 4 }}>
               Pass {i + 2}{(() => { const e = model.steps.find((s) => s.pass === i && s.kind === "escalate"); const to = e?.node?.params?.to as string | undefined; return to ? ` · escalated to ${ROLE_LABEL[to]?.toLowerCase() ?? to}` : " · double-check"; })()}
             </span>
           </div>
@@ -425,7 +425,7 @@ function NodeCard({ s, state, x, y, w, h, selected, onSelect }: { s: Step; state
         {state === "running" && <span className="h-2.5 w-2.5 animate-spin rounded-full border border-s1/30 border-t-s1" />}
       </span>
       <span className="mt-0.5 flex items-center gap-1 pl-2.5 pr-1.5">
-        <span className={`mono min-w-0 flex-1 truncate text-[10.5px] ${ghost ? "text-ink3" : "text-ink2"}`}>{s.sub ?? " "}</span>
+        <span className={`mono min-w-0 flex-1 truncate text-xs ${ghost ? "text-ink3" : "text-ink2"}`}>{s.sub ?? " "}</span>
         {s.runtime && <span className="shrink-0 rounded-sm bg-warn/15 px-1 text-[9px] font-medium text-warn-ink" title="Added while the run was in progress">added</span>}
       </span>
     </button>
@@ -439,7 +439,7 @@ function Inspector({ s, r, limited }: { s: Step; r: QueryResponse; limited: bool
       <div className="flex items-center gap-2 border-b border-line2 px-3 py-2">
         <Icon name={s.icon} size={13} className="text-ink2" />
         <span className="text-[13px] font-medium text-ink">{s.title}</span>
-        <span className="mono text-[11px] text-ink3">{s.id.startsWith("@") ? "" : s.id}</span>
+        <span className="mono text-xs text-ink3">{s.id.startsWith("@") ? "" : s.id}</span>
         <span className="ml-auto flex items-center gap-1.5">
           {s.runtime && <Badge tone="warn">added during run</Badge>}
           {s.synthetic && s.kind !== "ghost" && <Badge title="Drawn from the run's routing record; not a separate step in the execution graph">derived</Badge>}
@@ -468,7 +468,7 @@ function InspectorBody({ s, r, limited }: { s: Step; r: QueryResponse; limited: 
       return <>
         {s.reason && <Why>{s.reason}</Why>}
         {c ? <KV rows={[["Task", c.primary_task], ["Data needed", `${DATA_NEED_LABEL[c.data_need] ?? c.data_need} (${c.data_need})`], ["Company question", c.is_enterprise ? "yes" : "no"], ["Risk flags", c.risk_flags.length ? c.risk_flags.join(", ") : "none"]]} /> : <p className="text-ink2">No classification recorded.</p>}
-        {c && Object.keys(c.evidence ?? {}).length > 0 && <div><div className="mb-1 text-ink2">Evidence</div>{Object.entries(c.evidence).map(([k, v]) => <div key={k} className="mono text-[11px] text-ink2"><span className="text-ink">{k}</span>: {v.slice(0, 4).join(", ")}</div>)}</div>}
+        {c && Object.keys(c.evidence ?? {}).length > 0 && <div><div className="mb-1 text-ink2">Evidence</div>{Object.entries(c.evidence).map(([k, v]) => <div key={k} className="mono text-xs text-ink2"><span className="text-ink">{k}</span>: {v.slice(0, 4).join(", ")}</div>)}</div>}
       </>;
     }
     case "complexity":
@@ -492,7 +492,7 @@ function InspectorBody({ s, r, limited }: { s: Step; r: QueryResponse; limited: 
       const cd = r.confidence_detail;
       return <>
         {s.reason && s.kind !== "decision" && <Why>{s.reason}</Why>}
-        {d && <KV rows={[["Confidence", `${(d.confidence * 100).toFixed(0)}%`], ["Decision", ACTION_LABEL[d.action] ?? d.action], ["Rule", <span className="mono text-[11px]">{d.reason}</span>]]} />}
+        {d && <KV rows={[["Confidence", `${(d.confidence * 100).toFixed(0)}%`], ["Decision", ACTION_LABEL[d.action] ?? d.action], ["Rule", <span className="mono text-xs">{d.reason}</span>]]} />}
         {s.kind === "escalate" && <KV rows={[["From", ROLE_LABEL[String(s.node?.params?.from)] ?? String(s.node?.params?.from)], ["To", ROLE_LABEL[String(s.node?.params?.to)] ?? String(s.node?.params?.to)]]} />}
         {s.kind === "confidence" && cd && s.id === [...Object.values(r.graph.nodes)].filter((n) => n.kind === "confidence").at(-1)?.id && (
           <div>
@@ -524,15 +524,15 @@ function InspectorBody({ s, r, limited }: { s: Step; r: QueryResponse; limited: 
           ["Model", <span className="mono">{c.model_id}</span>], ["Size", ROLE_LABEL[c.role] ?? c.role],
           ["Tokens in / out", `${compact(c.input_tokens)} / ${compact(c.output_tokens)}`], ["Cost", usdAuto(c.cost_usd)],
           ["Latency", <>{ms(c.latency_ms)}{c.latency_simulated && <span className="text-ink3"> (simulated)</span>}</>],
-          ["Result", c.ok ? "ok" : <span className="text-crit">{c.error ?? "failed"}</span>],
+          ["Result", c.ok ? "ok" : <span className="text-crit-ink">{c.error ?? "failed"}</span>],
         ]} />}
         {t && <ToolDetail t={t} />}
         {!c && !t && <KV rows={[["Duration", recorded]]} />}
         {c && <KV rows={[["Engine time", recorded]]} />}
-        {s.node?.error && <p className="text-crit">Error: {s.node.error}</p>}
+        {s.node?.error && <p className="text-crit-ink">Error: {s.node.error}</p>}
         {s.node?.output && (
           <details><summary className="cursor-pointer text-ink2 hover:text-ink">Raw output</summary>
-            <pre className="mono mt-1.5 max-h-56 overflow-auto whitespace-pre-wrap rounded border border-line2 bg-sunken p-2 text-[11px] text-ink2">{JSON.stringify(s.node.output, null, 1)}</pre></details>
+            <pre className="mono mt-1.5 max-h-56 overflow-auto whitespace-pre-wrap rounded border border-line2 bg-sunken p-2 text-xs text-ink2">{JSON.stringify(s.node.output, null, 1)}</pre></details>
         )}
         {limited && <p className="text-ink2">Model and tool details are shown when you run a question yourself.</p>}
       </>;
@@ -546,10 +546,10 @@ function ToolDetail({ t }: { t: ToolCall }) {
   const chunks = d.chunks as { document_id?: string; section?: string; score?: number }[] | undefined;
   return (
     <div className="space-y-2">
-      <KV rows={[["Tool", t.tool], ["Result", t.ok ? "ok" : <span className="text-crit">{t.error ?? "failed"}</span>],
+      <KV rows={[["Tool", t.tool], ["Result", t.ok ? "ok" : <span className="text-crit-ink">{t.error ?? "failed"}</span>],
         ...(d.template ? [["Template", <span className="mono">{String(d.template)}</span>] as [string, ReactNode]] : []),
         ...(d.hits != null ? [["Passages found", String(d.hits)] as [string, ReactNode]] : [])]} />
-      {sql && <pre className="mono overflow-auto whitespace-pre-wrap rounded border border-line2 bg-sunken p-2 text-[11px] text-ink">{sql}</pre>}
+      {sql && <pre className="mono overflow-auto whitespace-pre-wrap rounded border border-line2 bg-sunken p-2 text-xs text-ink">{sql}</pre>}
       {chunks && chunks.length > 0 && (
         <ul className="space-y-0.5">{chunks.slice(0, 6).map((c, i) => <li key={i} className="flex justify-between gap-2"><span className="mono truncate text-ink">{c.document_id}{c.section ? ` · ${c.section}` : ""}</span>{c.score != null && <span className="num text-ink2">{Number(c.score).toFixed(2)}</span>}</li>)}</ul>
       )}
@@ -565,7 +565,7 @@ function ConfidenceTrace({ points, high, low }: { points: { s: Step; shown: bool
   const y = (v: number) => padT + (1 - v) * (H - padT - padB);
   return (
     <div className="rounded-md border border-line bg-panel p-3">
-      <div className="mb-1 flex items-center justify-between text-xs"><span className="font-medium text-ink">Confidence by pass</span><span className="text-[11px] text-ink2">thresholds from config</span></div>
+      <div className="mb-1 flex items-center justify-between text-xs"><span className="font-medium text-ink">Confidence by pass</span><span className="text-xs text-ink2">thresholds from config</span></div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`Confidence by pass: ${points.map((p, i) => `pass ${i + 1} ${Math.round((p.s.decision?.confidence ?? 0) * 100)}% ${p.s.decision?.action}`).join(", ")}`}>
         {[0, 0.5, 1].map((v) => <g key={v}><line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="var(--color-grid)" /><text x={padL - 4} y={y(v) + 3} textAnchor="end" fontSize="9" fill="var(--color-ink3)">{v * 100}</text></g>)}
         {high != null && <g><line x1={padL} x2={W - padR} y1={y(high)} y2={y(high)} stroke={GOOD} strokeOpacity={0.6} strokeDasharray="3 3" /><text x={W - padR} y={y(high) - 3} textAnchor="end" fontSize="9" fill={GOOD}>accept ≥ {Math.round(high * 100)}</text></g>}
@@ -594,8 +594,8 @@ function MobileRow({ s, state, open, onOpen, r, limited }: { s: Step; state: Sta
         {s.role ? <span className="h-6 w-[3px] shrink-0 rounded-sm" style={{ background: ROLE_COLOR[s.role] }} /> : <span className="w-[3px]" />}
         <Icon name={s.icon} size={13} className="text-ink2" />
         <span className="min-w-0 flex-1">
-          <span className="block text-[13px] text-ink">{s.title}<span className="ml-1.5 text-[10px] uppercase tracking-[0.06em] text-ink3">{COLS[s.col]}{s.pass > 0 ? ` · pass ${s.pass + 1}` : ""}</span></span>
-          {s.sub && <span className="mono block truncate text-[11px] text-ink2">{s.sub}</span>}
+          <span className="block text-[13px] text-ink">{s.title}<span className="ml-1.5 text-xs uppercase tracking-[0.06em] text-ink3">{COLS[s.col]}{s.pass > 0 ? ` · pass ${s.pass + 1}` : ""}</span></span>
+          {s.sub && <span className="mono block truncate text-xs text-ink2">{s.sub}</span>}
         </span>
         {s.runtime && <Badge tone="warn">added</Badge>}
         {si && <Icon name={si.icon} size={12} strokeWidth={2} style={{ color: si.color }} />}

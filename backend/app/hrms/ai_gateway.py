@@ -246,7 +246,8 @@ def own_record_lines(db: Session, p: Principal, emp: Employee, question: str) ->
 
 
 # ------------------------------------------------------------------ running a request
-ROLE_PLAIN = {"t1": "Small model", "t2": "Medium model", "t3": "Large model", "code": "Code model"}
+ROLE_PLAIN = {"t1": "Small model", "t2": "Medium model", "t3": "Large model", "code": "Code model",
+              "verifier": "Checker model", "vision": "Vision model", "audio": "Speech-to-text"}
 
 
 @dataclass
@@ -265,13 +266,21 @@ class AIResult:
     escalations: int = 0
     latency_ms: float | None = None
     cost_usd: float | None = None
+    # every model call in order: [{"role": "vision", "model": "gemma-3-27b-it"}, {"role": "t1", ...}]
+    steps: list[dict[str, Any]] | None = None
+    input_modality: str = "text"
 
     def route(self, console: bool) -> dict[str, Any]:
         """How NeuroRoute handled this request, in plain words. Cost and the replay link only for console users."""
         out: dict[str, Any] = {"model": ROLE_PLAIN.get(self.final_role or "", None), "escalated": self.escalations > 0,
                                "latency_ms": self.latency_ms}
+        if self.input_modality == "voice":
+            out["voice"] = True
         if console:
-            out.update(cost_usd=self.cost_usd, log_id=self.log_id)
+            out.update(cost_usd=self.cost_usd, log_id=self.log_id,
+                       final_model=next((st["model"] for st in reversed(self.steps or []) if st["role"] == self.final_role), None),
+                       steps=[{"role": st["role"], "label": ROLE_PLAIN.get(st["role"], st["role"]), "model": st["model"]}
+                              for st in (self.steps or [])])
         return out
 
     def public(self) -> dict[str, Any]:
@@ -349,7 +358,9 @@ async def run(app_state: Any, db: Session, p: Principal, feature: str, question:
     shown = re.sub(r"\s*\[SQL [^\]]*\]", "", resp.answer or "")  # engine source tags; the records card shows the source
     return AIResult(feature, resp.request_id, resp.status, shown, resp.confidence, resp.simulated,
                     resp.provider_mode, cites, notes, log.id, final_role=(resp.routing or {}).get("final_role"),
-                    escalations=resp.usage.escalations, latency_ms=resp.usage.latency_ms, cost_usd=resp.usage.cost_usd)
+                    escalations=resp.usage.escalations, latency_ms=resp.usage.latency_ms, cost_usd=resp.usage.cost_usd,
+                    steps=[{"role": c.get("role"), "model": str(c.get("model_id") or "").split("/")[-1]} for c in (resp.model_calls or [])],
+                    input_modality=req.input_modality)
 
 
 def local_log(db: Session, p: Principal, feature: str, question: str, answer: str) -> None:

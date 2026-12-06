@@ -61,7 +61,7 @@ function Jobs() {
         toolbar={<><Select className="!w-auto" value={status} onChange={setStatus} placeholder="Any status" options={["open", "draft", "on_hold", "closed"].map((s) => ({ value: s, label: label(s) }))} />
           {can("recruitment.manage") && <span className="ml-auto"><Button kind="primary" icon="plus" onClick={() => setEdit({ status: "draft", employment_type: "full_time", work_mode: "hybrid", openings: 1, min_experience_years: 0 })}>New job</Button></span>}</>}
         columns={[
-          { key: "t", label: "Job", render: (j) => <span><span className="block font-medium text-ink">{j.title}</span><span className="text-[11px] text-ink2">{j.department} · {j.branch ?? "Any location"} · {label(j.work_mode)}</span></span> },
+          { key: "t", label: "Job", render: (j) => <span><span className="block font-medium text-ink">{j.title}</span><span className="text-xs text-ink2">{j.department} · {j.branch ?? "Any location"} · {label(j.work_mode)}</span></span> },
           { key: "s", label: "Status", render: (j) => <Pill status={j.status} /> },
           { key: "o", label: "Openings", align: "r", render: (j) => j.openings },
           { key: "a", label: "Applicants", align: "r", render: (j) => j.applicants },
@@ -135,11 +135,11 @@ function JobView({ id, onCandidate, cand, onClose }: { id: number; onCandidate: 
                 {rows.map((p) => (
                   <button key={p.application_id} onClick={() => onCandidate(p.candidate_id)} className="block w-full rounded-md border border-line bg-panel p-2.5 text-left hover:border-s1/50">
                     <div className="text-[13px] font-medium text-ink">{p.name}</div>
-                    <div className="truncate text-[11px] text-ink2">{p.current_title}{p.current_company ? ` · ${p.current_company}` : ""}</div>
-                    <div className="mt-1.5 flex flex-wrap gap-1 text-[10.5px] text-ink2">{p.experience_years && <span>{Number(p.experience_years)} yrs</span>}{p.interviews > 0 && <span>· {p.interviews} interview(s)</span>}{p.avg_feedback != null && <span>· {p.avg_feedback.toFixed(1)}/5</span>}</div>
+                    <div className="truncate text-xs text-ink2">{p.current_title}{p.current_company ? ` · ${p.current_company}` : ""}</div>
+                    <div className="mt-1.5 flex flex-wrap gap-1 text-xs text-ink2">{p.experience_years && <span>{Number(p.experience_years)} yrs</span>}{p.interviews > 0 && <span>· {p.interviews} interview(s)</span>}{p.avg_feedback != null && <span>· {p.avg_feedback.toFixed(1)}/5</span>}</div>
                   </button>
                 ))}
-                {!rows.length && <div className="px-1 py-3 text-center text-[11px] text-ink3">None</div>}
+                {!rows.length && <div className="px-1 py-3 text-center text-xs text-ink3">None</div>}
               </div>
             </div>
           );
@@ -198,7 +198,7 @@ function SkillSearch({ onClose, onOpen }: { onClose: () => void; onOpen: (id: nu
             { key: "e", label: "Exp.", align: "r", render: (r) => r.experience_years ? `${Number(r.experience_years)}y` : "–" },
             { key: "s", label: "Match", align: "r", render: (r) => <span className="inline-flex items-center gap-2"><span className="h-1.5 w-16 overflow-hidden rounded bg-raised"><span className="block h-full bg-s1" style={{ width: `${Math.round(r.score * 100)}%` }} /></span>{Math.round(r.score * 100)}</span> },
           ]} />
-          <p className="mt-2 text-[11px] text-ink2">{res.method}</p>
+          <p className="mt-2 text-xs text-ink2">{res.method}</p>
           <AiNote text={res.advisory} />
         </div>
       )}
@@ -267,7 +267,7 @@ function CandidateDrawer({ id, onClose }: { id: number; onClose: () => void }) {
             <section key={a.id} className="rounded-lg border border-line">
               <header className="flex flex-wrap items-center gap-2 border-b border-line2 px-3 py-2.5">
                 <a href={`#/recruitment/${a.job.id}`} className="text-[13px] font-semibold text-ink hover:underline">{a.job.title}</a><Pill status={a.stage} />
-                <span className="text-[11px] text-ink2">applied {fmtDate(a.applied_at)}</span>
+                <span className="text-xs text-ink2">applied {fmtDate(a.applied_at)}</span>
                 {manage && <span className="ml-auto flex flex-wrap gap-1.5">
                   {a.allowed_next.filter((s) => !["rejected", "hired", "withdrawn"].includes(s)).map((s) => <Button key={s} onClick={() => move(a.id, s)}>Move to {label(s)}</Button>)}
                   {a.allowed_next.includes("rejected") && <ConfirmButton title="Reject this application?" withNote="Reason (kept on record, not sent to the candidate)" onConfirm={(n) => move(a.id, "rejected", n || "Not a fit")}>Reject</ConfirmButton>}
@@ -363,7 +363,7 @@ function Interviews() {
       <Panel pad={false}>{loading && !data ? <Loading /> : (
         <SimpleTable rows={data ?? []} empty="No interviews." columns={[
           { key: "w", label: "When", render: (i) => fmtDateTime(i.scheduled_at) },
-          { key: "c", label: "Candidate", render: (i) => <span><span className="block">{i.candidate.name}</span><span className="text-[11px] text-ink2">{i.job}</span></span> },
+          { key: "c", label: "Candidate", render: (i) => <span><span className="block">{i.candidate.name}</span><span className="text-xs text-ink2">{i.job}</span></span> },
           { key: "r", label: "Round", render: (i) => i.round_name },
           { key: "i", label: "Interviewer", render: (i) => <span className="text-ink2">{i.interviewer?.name}</span> },
           { key: "m", label: "Mode", render: (i) => label(i.mode) },
@@ -406,7 +406,7 @@ function Offers() {
     <Panel pad={false} sub="Offers need approval from someone other than the person who drafted them.">
       <ErrorState error={error} onRetry={reload} />
       <SimpleTable rows={data ?? []} empty="No offers yet." columns={[
-        { key: "c", label: "Candidate", render: (o) => <span><span className="block">{o.candidate.name}</span><span className="text-[11px] text-ink2">{o.job}</span></span> },
+        { key: "c", label: "Candidate", render: (o) => <span><span className="block">{o.candidate.name}</span><span className="text-xs text-ink2">{o.job}</span></span> },
         { key: "a", label: "Annual CTC", align: "r", render: (o) => inr(o.annual_ctc) },
         { key: "j", label: "Joining", render: (o) => fmtDate(o.joining_date) },
         { key: "s", label: "Status", render: (o) => <Pill status={o.status} /> },

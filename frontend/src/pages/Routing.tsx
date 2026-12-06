@@ -18,7 +18,7 @@ function SelectionStrip({ roles }: { roles: { role: string | null; escalated: bo
           </span>
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-ink3"><span>older</span><span>amber tick = escalated</span><span>newest</span></div>
+      <div className="mt-1 flex justify-between text-xs text-ink3"><span>older</span><span>amber tick = escalated</span><span>newest</span></div>
     </div>
   );
 }
@@ -51,7 +51,7 @@ export default function Routing() {
             rows={models.map(([role, mm]) => {
               const u = c?.by_model[role];
               return [
-                <span className="inline-flex items-center gap-2" title={ROLE_HINT[role]}><span className="h-3.5 w-[3px] rounded-sm" style={{ background: ROLE_COLOR[role] }} /><span><span className="block text-ink">{ROLE_LABEL[role] ?? role}</span><span className="block text-[11px] text-ink2">{mm.display_name}{mm.optional ? " · optional" : ""}</span></span></span>,
+                <span className="inline-flex items-center gap-2" title={ROLE_HINT[role]}><span className="h-3.5 w-[3px] rounded-sm" style={{ background: ROLE_COLOR[role] }} /><span><span className="block text-ink">{ROLE_LABEL[role] ?? role}</span><span className="block text-xs text-ink2">{mm.display_name}{mm.optional ? " · optional" : ""}</span></span></span>,
                 <span className="mono text-ink2">{mm.model_id ?? <span className="text-ink3">not configured</span>}</span>,
                 <span className="num">${mm.price_in_per_m.toFixed(2)} / ${mm.price_out_per_m.toFixed(2)}</span>,
                 r ? pct((r.selected_role[role] ?? 0) / Math.max(1, nFirst), 0) : "–",
@@ -68,7 +68,7 @@ export default function Routing() {
           <div className="grid gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Card title="Selection history" subtitle={`Which model gave the final answer, for the last ${Math.min(120, series.length)} requests.`} right={<SourceTag source="server" simulated={sim} />}>
               <SelectionStrip roles={series.map((s) => ({ role: s.role, escalated: s.escalated }))} />
-              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink2">
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink2">
                 {ROLE_ORDER.filter((k) => series.some((s) => (s.role ?? "None") === k)).map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-[2px]" style={{ background: ROLE_COLOR[k] }} />{ROLE_LABEL[k]}</span>)}
               </div>
             </Card>
@@ -84,7 +84,7 @@ export default function Routing() {
                 rows={why.data.map((q) => [
                   <span className="block max-w-[16rem] truncate" title={q.query}>{q.query}</span>,
                   <PathChain path={(q.routing.executed_path ?? []).join(" → ")} />,
-                  <ul className="space-y-0.5 text-[11.5px] text-ink2">{[...(q.routing.reasons ?? []), ...(q.routing.decisions ?? []).map((d) => d.reason)].slice(0, 3).map((x, i) => <li key={i} className="mono">{x}</li>)}</ul>,
+                  <ul className="space-y-0.5 text-xs text-ink2">{[...(q.routing.reasons ?? []), ...(q.routing.decisions ?? []).map((d) => d.reason)].slice(0, 3).map((x, i) => <li key={i} className="mono">{x}</li>)}</ul>,
                   <span className="whitespace-nowrap text-ink3">{ago(q.created_at)}</span>,
                 ])} />
             ) : <Empty>No NeuroRoute requests yet.</Empty>}

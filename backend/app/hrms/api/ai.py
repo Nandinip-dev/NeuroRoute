@@ -25,6 +25,7 @@ from app.hrms.security import require
 from app.rag.embedder import LocalLSAEmbedder
 from app.rag.index import HybridIndex
 from app.rag.loaders import Document as RagDoc
+from app.schemas.query import Attachment
 
 router = APIRouter(prefix="/api/v1/ai", tags=["ai"])
 
@@ -40,6 +41,7 @@ def _engine_ready(request: Request) -> Any:
 class AskBody(BaseModel):
     question: str = Field(min_length=3, max_length=1000)
     voice: bool = False  # spoken, transcribed in the browser
+    image: Attachment | None = None  # e.g. a payslip photo: NeuroRoute adds a vision step before answering
 
 
 SUGGESTIONS = {
@@ -65,7 +67,10 @@ async def ask(body: AskBody, request: Request, p: Principal = Depends(require("a
     st = _engine_ready(request)
     policies = await ai_gateway.policy_index(db, p.org_id)
     data = ai_gateway.HRDataServices(db, p, policies)
-    res = await ai_gateway.run(st, db, p, "policy_qa", body.question.strip(), data, voice=body.voice)
+    if body.image and body.image.kind != "image":
+        raise HTTPException(422, "Only images can be attached here")
+    res = await ai_gateway.run(st, db, p, "policy_qa", body.question.strip(), data, voice=body.voice,
+                               attachments=[body.image] if body.image else None)
     out = res.public()
     out["records"] = data.record_lines  # quoted from the asker's own records, not generated
     out["route"] = res.route(console=p.can("ai.console"))

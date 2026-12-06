@@ -48,7 +48,7 @@ export default function Documents() {
         toolbar={<Select className="!h-8 !w-44" value={cat} onChange={setCat} placeholder="All categories" options={Object.entries(CATS).map(([value, l]) => ({ value, label: l }))} />}
         empty={tab === "expiring" ? "Nothing expires in the next 30 days." : "No documents here."}
         columns={[
-          { key: "t", label: "Document", sort: "title", render: (d) => <div><div className="flex items-center gap-1.5">{d.title}{d.is_sample && <Badge tone="sim" title="Seeded sample document">Sample</Badge>}</div><div className="text-[11px] text-ink2">{d.filename} · {size(d.size_bytes)}{d.version > 1 ? ` · v${d.version}` : ""}</div></div> },
+          { key: "t", label: "Document", sort: "title", render: (d) => <div><div className="flex items-center gap-1.5">{d.title}{d.is_sample && <Badge tone="sim" title="Seeded sample document">Sample</Badge>}</div><div className="text-xs text-ink2">{d.filename} · {size(d.size_bytes)}{d.version > 1 ? ` · v${d.version}` : ""}</div></div> },
           { key: "c", label: "Category", render: (d) => d.category_label },
           { key: "e", label: "Belongs to", render: (d) => d.employee ? <Person p={d.employee} /> : <span className="text-ink2">Company</span> },
           { key: "a", label: "Who can see", render: (d) => <span className="text-xs">{d.employee_id ? ACCESS.self : ACCESS[d.access_level] ?? d.access_level}</span> },
@@ -141,11 +141,11 @@ function DocDrawer({ id, onClose, onChanged }: { id: number; onClose: () => void
         <SimpleTable rows={d.versions} rowKey={(v) => v.version}
           columns={[
             { key: "v", label: "Version", render: (v) => <span className="num">v{v.version}</span> },
-            { key: "f", label: "File", render: (v) => <div><div>{v.filename}</div><div className="text-[11px] text-ink2">{size(v.size_bytes)} · sha256 {v.sha256}…</div></div> },
+            { key: "f", label: "File", render: (v) => <div><div>{v.filename}</div><div className="text-xs text-ink2">{size(v.size_bytes)} · sha256 {v.sha256}…</div></div> },
             { key: "u", label: "Uploaded", render: (v) => <div className="text-xs">{fmtDateTime(v.uploaded_at)}<div className="text-ink2">{v.uploaded_by}{v.note ? ` · ${v.note}` : ""}</div></div> },
             { key: "d", label: "", align: "r", render: (v) => <Button kind="ghost" icon="download" title="Download this version" onClick={() => downloadUrl(`${V1}/documents/${d.id}/download?version=${v.version}`)} /> },
           ]} />
-        <p className="mt-2 text-[11px] text-ink2">Every download is checked against the stored checksum. Uploads, edits and deletions are recorded in the audit log.</p>
+        <p className="mt-2 text-xs text-ink2">Every download is checked against the stored checksum. Uploads, edits and deletions are recorded in the audit log.</p>
         {editing && <EditDoc d={d} onClose={() => setEditing(false)} onDone={() => { setEditing(false); r.reload(); onChanged(); }} />}
         {versioning && <NewVersion d={d} onClose={() => setVersioning(false)} onDone={() => { setVersioning(false); r.reload(); onChanged(); }} />}
       </>}

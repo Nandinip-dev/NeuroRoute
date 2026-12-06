@@ -43,7 +43,7 @@ export function SectionTitle({ children, right, sub }: { children: ReactNode; ri
   return (
     <div className="flex flex-wrap items-end justify-between gap-2 pt-2">
       <div>
-        <h2 className="text-[11px] font-medium uppercase tracking-[0.08em] text-ink2">{children}</h2>
+        <h2 className="text-xs font-medium uppercase tracking-[0.08em] text-ink2">{children}</h2>
         {sub && <p className="mt-0.5 text-xs text-ink2">{sub}</p>}
       </div>
       {right}
@@ -64,7 +64,7 @@ export function Stat({ label, value, hint, help, delta, spark, tone }: {
         {delta && <span className={`num text-xs ${delta.good == null ? "text-ink2" : delta.good ? "text-good" : "text-crit"}`}>{delta.text}</span>}
       </div>
       <div className="mt-1 flex min-h-[18px] items-end justify-between gap-2">
-        <div className="min-w-0 truncate text-[11px] text-ink2">{hint}</div>
+        <div className="min-w-0 truncate text-xs text-ink2">{hint}</div>
         {spark && spark.length > 1 && <Sparkline values={spark} />}
       </div>
     </div>
@@ -95,7 +95,7 @@ export function Badge({ children, tone = "neutral", title }: { children: ReactNo
     accent: "border-s1/40 bg-s1/10 text-s1-ink",
     crit: "border-crit/40 bg-crit/10 text-crit-ink",
   }[tone];
-  return <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-1.5 py-px text-[11px] font-medium leading-4 ${cls}`}>{children}</span>;
+  return <span title={title} className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-1.5 py-px text-xs font-medium leading-4 ${cls}`}>{children}</span>;
 }
 
 /** Where a number comes from. Every metric panel carries one, so simulated data is never mistaken for a measurement. */
@@ -156,7 +156,7 @@ export function ErrorBox({ error, onRetry, what = "Something went wrong" }: { er
         <b className="font-medium text-crit-ink3">{what}.</b><span>{hint}</span>
         {onRetry && <button onClick={onRetry} className="ml-auto rounded border border-crit/40 px-2 py-0.5 font-medium text-ink hover:bg-crit/15">Try again</button>}
       </div>
-      <details className="mt-1 pl-5 text-[11px] text-ink2"><summary className="cursor-pointer hover:text-ink">Technical detail</summary><code className="mono break-all">{error}</code></details>
+      <details className="mt-1 pl-5 text-xs text-ink2"><summary className="cursor-pointer hover:text-ink">Technical detail</summary><code className="mono break-all">{error}</code></details>
     </div>
   );
 }
@@ -167,7 +167,7 @@ export function Term({ children, help }: { children: ReactNode; help: string }) 
     <span tabIndex={0} aria-label={`${typeof children === "string" ? children : ""}: ${help}`}
       className="group/term relative cursor-help underline decoration-ink3 decoration-dotted underline-offset-[3px] outline-none">
       {children}
-      <span role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-50 mb-1.5 hidden w-64 whitespace-normal rounded-md border border-line bg-raised px-2.5 py-2 text-[11px] font-normal normal-case leading-snug tracking-normal text-ink shadow-[var(--nr-shadow)] group-hover/term:block group-focus-visible/term:block">
+      <span role="tooltip" className="pointer-events-none absolute bottom-full left-0 z-50 mb-1.5 hidden w-64 whitespace-normal rounded-md border border-line bg-raised px-2.5 py-2 text-xs font-normal normal-case leading-snug tracking-normal text-ink shadow-[var(--nr-shadow)] group-hover/term:block group-focus-visible/term:block">
         {help}
       </span>
     </span>
@@ -203,7 +203,7 @@ export function Empty({ children, action, icon = "info" }: { children: ReactNode
       <span className="relative mb-4 grid h-11 w-11 place-items-center rounded-xl border border-line bg-panel text-ink2 shadow-[var(--nr-shadow)]">
         <span aria-hidden className="absolute -inset-2 rounded-2xl border border-dashed border-line2" /><Icon name={icon} size={17} /></span>
       <div className="max-w-md">{children}</div>
-      {action && <a href={action.href} className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-s1 px-3 py-1.5 text-xs font-medium text-white hover:bg-s1-hover">{action.label}<Icon name="chevron" size={12} /></a>}
+      {action && <a href={action.href} className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-s1-solid px-3 py-1.5 text-xs font-medium text-white hover:bg-s1-solid-hover">{action.label}<Icon name="chevron" size={12} /></a>}
     </div>
   );
 }
@@ -230,7 +230,7 @@ export function Table({ head, rows, onRow, selected, sort, onSort, sortable, ali
                   {can ? (
                     <button onClick={() => onSort!(active ? (sort!.dir === -1 ? { key: i, dir: 1 } : null) : { key: i, dir: -1 })}
                       className={`inline-flex items-center gap-1 hover:text-ink ${active ? "text-ink" : ""}`}>
-                      {h}<span className="text-[10px] text-ink3">{active ? (sort!.dir === 1 ? "▲" : "▼") : "↕"}</span>
+                      {h}<span className="min-h-6 text-xs text-ink3">{active ? (sort!.dir === 1 ? "▲" : "▼") : "↕"}</span>
                     </button>
                   ) : h}
                 </th>
@@ -254,7 +254,7 @@ export function Table({ head, rows, onRow, selected, sort, onSort, sortable, ali
 
 export function Legend({ items }: { items: { label: string; color: string; dashed?: boolean }[] }) {
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink2">
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink2">
       {items.map((i) => (
         <span key={i.label} className="inline-flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-[2px]" style={i.dashed ? { border: `1px dashed ${i.color}` } : { background: i.color }} />{i.label}
@@ -272,7 +272,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
     <div role="radiogroup" aria-label={label} className="inline-flex max-w-full flex-wrap rounded-md border border-line bg-sunken p-0.5">
       {options.map((o) => (
         <button key={o.value} role="radio" aria-checked={value === o.value} title={o.title} onClick={() => onChange(o.value)}
-          className={`rounded-[4px] ${size === "sm" ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"} transition-colors ${value === o.value ? "bg-raised text-ink shadow-[0_0_0_1px_var(--color-node)]" : "text-ink2 hover:text-ink"}`}>
+          className={`rounded-[4px] ${size === "sm" ? "min-h-6 px-2 py-0.5 text-xs" : "min-h-7 px-2.5 py-1 text-xs"} transition-colors ${value === o.value ? "bg-raised text-ink shadow-[0_0_0_1px_var(--color-node)]" : "text-ink2 hover:text-ink"}`}>
           {o.label}
         </button>
       ))}
@@ -284,13 +284,13 @@ export function Button({ children, onClick, kind = "secondary", disabled, type =
   children?: ReactNode; onClick?: () => void; kind?: "primary" | "secondary" | "ghost"; disabled?: boolean; type?: "button" | "submit"; title?: string; icon?: IconName; className?: string;
 }) {
   const cls = {
-    primary: "bg-s1 text-white hover:bg-s1-hover border-transparent",
+    primary: "bg-s1-solid text-white hover:bg-s1-solid-hover border-transparent",
     secondary: "border-line bg-raised text-ink hover:border-line-hover hover:bg-raised/70",
     ghost: "border-transparent text-ink2 hover:bg-raised hover:text-ink",
   }[kind];
   return (
     <button type={type} onClick={onClick} disabled={disabled} title={title} aria-label={!children ? title : undefined}
-      className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${cls} ${className}`}>
+      className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-medium nr-press disabled:cursor-not-allowed disabled:opacity-45 ${cls} ${className}`}>
       {icon && <Icon name={icon} size={13} />}{children}
     </button>
   );
@@ -348,7 +348,7 @@ export function Meter({ label, used, max, fmt, warnAt = 0.85 }: { label: ReactNo
   const share = max ? Math.min(used / max, 1) : 0;
   return (
     <div>
-      <div className="flex justify-between gap-2 text-[11px]"><span className="text-ink2">{label}</span><span className="num text-ink">{fmt(used)} <span className="text-ink2">/ {fmt(max)}</span></span></div>
+      <div className="flex justify-between gap-2 text-xs"><span className="text-ink2">{label}</span><span className="num text-ink">{fmt(used)} <span className="text-ink2">/ {fmt(max)}</span></span></div>
       <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-sunken shadow-[inset_0_0_0_1px_var(--color-line2)]">
         <div className="nr-grow-x h-full rounded-full transition-[width] duration-300 ease-out" style={{ width: `${Math.max(share * 100, used > 0 ? 1.5 : 0)}%`, background: share >= warnAt ? "var(--color-crit)" : "var(--color-s1)" }} />
       </div>

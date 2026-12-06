@@ -42,16 +42,16 @@ export function AnswerBody({ r }: { r: QueryResponse }) {
       <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink">{answer || <i className="text-ink2">No answer.</i>}</p>
       {r.citations.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] text-ink2">Sources</span>
+          <span className="text-xs text-ink2">Sources</span>
           {r.citations.map((c) => (
             <span key={c.source_id} title={`${c.title ?? c.source_id}${c.score != null ? ` · match score ${c.score.toFixed(2)}` : ""}${c.data_status ? ` · ${c.data_status}` : ""}`}
-              className={`rounded border px-1.5 py-px text-[11px] ${c.data_status === "MOCK_SYNTHETIC" ? "border-warn/30 bg-warn/[0.06] text-warn-ink2" : "border-line bg-raised text-ink"}`}>
+              className={`rounded border px-1.5 py-px text-xs ${c.data_status === "MOCK_SYNTHETIC" ? "border-warn/30 bg-warn/[0.06] text-warn-ink2" : "border-line bg-raised text-ink"}`}>
               <span className="mono">{c.source_id}</span>{c.title ? ` · ${c.title.length > 34 ? c.title.slice(0, 34) + "…" : c.title}` : ""}{SOURCE_LABEL[c.data_status] ? ` · ${SOURCE_LABEL[c.data_status]}` : ""}
             </span>
           ))}
         </div>
       )}
-      {synthetic && <p className="mt-2 text-[11px] text-ink2">Sources marked “made-up demo data” are invented for this demo, not real company information.</p>}
+      {synthetic && <p className="mt-2 text-xs text-ink2">Sources marked “made-up demo data” are invented for this demo, not real company information.</p>}
       {notes.length > 0 && <ul className="mt-3 list-disc space-y-0.5 pl-5 text-xs text-ink2">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
     </>
   );
@@ -86,7 +86,7 @@ export default function QueryDetail({ r, compact: isCompact = false }: { r: Quer
         <Card title="Data and tools" pad={false}>
           {r.tool_calls.length ? <Table dense head={["Step", "Tool", "Result", "Detail"]} rows={r.tool_calls.map((t) => [
             <span className="mono text-ink2">{t.node_id}</span>, t.tool, t.ok ? <span className="text-good">ok</span> : <span className="text-crit">failed</span>,
-            <code className="mono block max-w-md truncate text-[11px] text-ink2" title={JSON.stringify(t.detail)}>{t.error ?? JSON.stringify(t.detail)}</code>,
+            <code className="mono block max-w-md truncate text-xs text-ink2" title={JSON.stringify(t.detail)}>{t.error ?? JSON.stringify(t.detail)}</code>,
           ])} /> : <p className="px-4 py-3 text-xs text-ink2">No tools or data sources were needed.</p>}
         </Card>
       </div>

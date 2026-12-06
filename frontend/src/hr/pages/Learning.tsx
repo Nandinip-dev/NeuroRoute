@@ -58,10 +58,10 @@ function Mine() {
       <Panel title="My courses" pad={false}>
         <SimpleTable rows={d.enrollments} rowKey={(e) => e.id} onRow={(e) => e.status !== "completed" && setProgress(e)} empty="You aren't enrolled in anything. Browse the catalogue."
           columns={[
-            { key: "c", label: "Course", render: (e) => <div><div>{e.course} {e.is_mandatory && <Badge tone="warn">Mandatory</Badge>}</div><div className="text-[11px] text-ink2">{e.category}</div></div> },
+            { key: "c", label: "Course", render: (e) => <div><div>{e.course} {e.is_mandatory && <Badge tone="warn">Mandatory</Badge>}</div><div className="text-xs text-ink2">{e.category}</div></div> },
             { key: "p", label: "Progress", render: (e) => <div className="flex min-w-[120px] items-center gap-2"><div className="h-1.5 flex-1 rounded bg-raised"><div className="h-full rounded bg-s1" style={{ width: `${e.progress_pct}%` }} /></div><span className="num text-xs text-ink2">{e.progress_pct}%</span></div> },
             { key: "d", label: "Due", render: (e) => fmtDate(e.due_date) },
-            { key: "s", label: "Status", render: (e) => <div><Pill status={e.status} />{e.score !== null && <span className="ml-1 text-[11px] text-ink2">score {e.score}</span>}</div> },
+            { key: "s", label: "Status", render: (e) => <div><Pill status={e.status} />{e.score !== null && <span className="ml-1 text-xs text-ink2">score {e.score}</span>}</div> },
           ]} />
       </Panel>
       <div className="grid gap-4 lg:grid-cols-2">
@@ -76,7 +76,7 @@ function Mine() {
         <Panel title="Certifications" pad={false} right={<Button icon="plus" onClick={() => setCert(true)}>Add</Button>}>
           <SimpleTable rows={d.certifications} rowKey={(c) => c.id} empty="None recorded."
             columns={[
-              { key: "n", label: "Name", render: (c) => <div><div>{c.name}</div><div className="text-[11px] text-ink2">{c.issuer}</div></div> },
+              { key: "n", label: "Name", render: (c) => <div><div>{c.name}</div><div className="text-xs text-ink2">{c.issuer}</div></div> },
               { key: "i", label: "Issued", render: (c) => fmtDate(c.issued_on) },
               { key: "e", label: "Expires", render: (c) => fmtDate(c.expires_on) },
             ]} />
@@ -165,7 +165,7 @@ function Catalog() {
       {r.loading && !r.data ? <Loading /> : (
         <SimpleTable rows={rows} rowKey={(c) => c.id} empty="No courses match."
           columns={[
-            { key: "t", label: "Course", render: (c) => <div><div>{c.title} {c.is_mandatory && <Badge tone="warn">Mandatory</Badge>}</div><div className="max-w-md truncate text-[11px] text-ink2">{c.description}</div></div> },
+            { key: "t", label: "Course", render: (c) => <div><div>{c.title} {c.is_mandatory && <Badge tone="warn">Mandatory</Badge>}</div><div className="max-w-md truncate text-xs text-ink2">{c.description}</div></div> },
             { key: "c", label: "Category", render: (c) => c.category },
             { key: "m", label: "Format", render: (c) => <span className="text-xs">{label(c.mode)} · {Number(c.duration_hours)}h</span> },
             { key: "s", label: "Skills", render: (c) => <span className="text-xs text-ink2">{c.skills}</span> },

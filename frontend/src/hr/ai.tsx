@@ -35,7 +35,7 @@ export function AiBlock({ ai, title = "AI summary", empty }: { ai: AiOut | null 
       {ai.status === "error" ? <p className="text-[13px] text-crit-ink2">The AI couldn't write this right now. The facts above are complete without it.</p>
         : <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{clean(ai.answer)}</p>}
       {ai.citations.length > 0 && (
-        <button className="mt-2 text-[11px] text-ink2 underline-offset-2 hover:underline" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <button className="mt-2 text-xs text-ink2 underline-offset-2 hover:underline" onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? "Hide" : "Show"} what it was based on ({ai.citations.length})
         </button>
       )}
@@ -49,7 +49,7 @@ export function AiBlock({ ai, title = "AI summary", empty }: { ai: AiOut | null 
           ))}
         </div>
       )}
-      {ai.notes.map((n) => <p key={n} className="mt-1 text-[11px] text-ink2">{n}</p>)}
+      {ai.notes.map((n) => <p key={n} className="mt-1 text-xs text-ink2">{n}</p>)}
       <AiNote text={ai.advisory} simulated={ai.simulated} />
     </div>
   );
@@ -57,7 +57,7 @@ export function AiBlock({ ai, title = "AI summary", empty }: { ai: AiOut | null 
 
 /** One line saying how a number or list was worked out. */
 export function Method({ children }: { children: ReactNode }) {
-  return <p className="mt-2 flex gap-1.5 text-[11px] leading-snug text-ink2"><Icon name="info" size={12} className="mt-px shrink-0" /><span>{children}</span></p>;
+  return <p className="mt-2 flex gap-1.5 text-xs leading-snug text-ink2"><Icon name="info" size={12} className="mt-px shrink-0" /><span>{children}</span></p>;
 }
 
 /** Score bar 0–100 with a text value (colour is never the only signal). */

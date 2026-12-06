@@ -44,7 +44,7 @@ export default function Expertise() {
                   <div key={p.id} className="rounded-lg border border-line bg-panel p-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <a href={`#/employees/${p.id}`} className="min-w-0 hover:underline"><Person p={p} sub={`${p.designation ?? ""} · ${p.department ?? ""}`} /></a>
-                      <span className="shrink-0 font-mono text-[11px] text-ink2">#{i + 1}</span>
+                      <span className="shrink-0 font-mono text-xs text-ink2">#{i + 1}</span>
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {p.covers.map((t) => <Badge key={t} tone="real">✓ {t}</Badge>)}
@@ -53,7 +53,7 @@ export default function Expertise() {
                     <ul className="mt-2 space-y-0.5 text-xs text-ink2">
                       {p.evidence.map((e, j) => <li key={j}><span className="text-ink">{KIND[e.kind]}:</span> {e.label}</li>)}
                     </ul>
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-ink2">
+                    <div className="mt-2 flex items-center justify-between text-xs text-ink2">
                       <span>{p.years_here} years at the company</span>
                       <a className="text-s1-ink hover:underline" href={`mailto:${p.work_email}`}>{p.work_email}</a>
                     </div>

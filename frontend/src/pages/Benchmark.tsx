@@ -58,7 +58,7 @@ export default function Benchmark() {
             <Delta a={row.get(s.fixed)} b={row.get(s.adaptive)} unit={row.unit} lower={row.lower} ci={row.ci} />,
             row.ci ? <span className={`num ${row.ci[0] <= 0 && row.ci[1] >= 0 ? "text-ink2" : "text-ink"}`} title={row.ci[0] <= 0 && row.ci[1] >= 0 ? "Includes zero: the difference could be chance" : undefined}>{row.ci[0].toFixed(1)} to {row.ci[1].toFixed(1)} pts{row.ci[0] <= 0 && row.ci[1] >= 0 ? " · not significant" : ""}</span> : <span className="text-ink3">–</span>,
           ])} />
-        <div className="border-t border-line2 px-4 py-2.5 text-[11px] text-ink2">Green or red only when a change is in NeuroRoute's favour or against it; grey when the interval includes zero. Cost and latency intervals are not computed by this benchmark, so none are shown.</div>
+        <div className="border-t border-line2 px-4 py-2.5 text-xs text-ink2">Green or red only when a change is in NeuroRoute's favour or against it; grey when the interval includes zero. Cost and latency intervals are not computed by this benchmark, so none are shown.</div>
       </Card>
       <SimBanner simulated={sim} what="Benchmark costs, tokens and latencies" />
 

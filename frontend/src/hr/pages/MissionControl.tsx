@@ -30,7 +30,7 @@ const isEsc = (q: Q) => q.nr.esc > 0 && q.nr.first !== q.nr.final;
 // fractions of a trip: [to router, to first model, through it, escalation arc, through the final model, to the outcome]
 const SEGS = { plain: [0.18, 0.26, 0.12, 0, 0, 0.44], esc: [0.16, 0.22, 0.08, 0.2, 0.08, 0.26] };
 const Label = ({ children, className = "" }: { children: React.ReactNode; className?: string }) =>
-  <span className={`mono text-[10.5px] uppercase tracking-[0.08em] text-ink3 ${className}`}>{children}</span>;
+  <span className={`mono text-xs uppercase tracking-[0.08em] text-ink3 ${className}`}>{children}</span>;
 
 export default function MissionControl() {
   const { data } = useApi<Mission>("/api/mission");
@@ -62,7 +62,7 @@ function TopBar({ m }: { m?: Mission | null }) {
           <span className="grid h-7 w-7 place-items-center rounded-md border border-line bg-panel text-s1"><Icon name="layers" size={14} /></span>
           <span className="text-[14px] font-semibold tracking-tight">NeuroRoute</span>
           <span className="text-line">/</span>
-          <span className="text-[14px] text-ink2">Mission Control</span>
+          <h1 className="text-[14px] font-normal text-ink2">Mission Control</h1>
         </div>
         {m?.available && (
           <div className="flex items-center gap-2">
@@ -194,7 +194,7 @@ function Traffic({ m }: { m: Mission }) {
           <div className="flex rounded-md border border-line p-0.5" role="group" aria-label="Replay speed">
             {[1, 2, 5].map((s) => (
               <button key={s} type="button" onClick={() => setSpeed(s)} aria-pressed={speed === s}
-                className={`mono flex-1 rounded px-2.5 py-0.5 text-[11px] transition-colors ${speed === s ? "bg-raised text-ink" : "text-ink3 hover:text-ink"}`}>{s}×</button>
+                className={`mono min-h-7 flex-1 rounded px-2.5 py-0.5 text-xs transition-colors ${speed === s ? "bg-raised text-ink" : "text-ink3 hover:text-ink"}`}>{s}×</button>
             ))}
           </div>
         </div>
@@ -203,7 +203,7 @@ function Traffic({ m }: { m: Mission }) {
       <div className="mt-4 flex items-center gap-3">
         <Label>{done ? "complete" : playing ? "routing" : "paused"}</Label>
         <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink2">{current ? current.q : done ? "All 241 questions answered." : "…"}</span>
-        <button type="button" onClick={restart} className="mono text-[10.5px] uppercase tracking-[0.08em] text-ink3 hover:text-ink">restart</button>
+        <button type="button" onClick={restart} className="mono min-h-7 rounded px-2 text-xs uppercase tracking-[0.08em] text-ink2 hover:bg-raised hover:text-ink">restart</button>
       </div>
       <div className="mt-2 h-px w-full bg-line2"><div className="h-px bg-s1 transition-[width] duration-100" style={{ width: `${progress * 100}%` }} /></div>
 
@@ -214,7 +214,7 @@ function Traffic({ m }: { m: Mission }) {
           {events.map((e) => (
             <div key={e.key} className="nr-rise flex items-start gap-2 rounded-lg border border-line bg-panel/95 px-3 py-2 shadow-lg backdrop-blur">
               <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-good/15 text-good"><Icon name="check" size={10} /></span>
-              <div className="min-w-0 text-[11.5px] leading-snug text-ink2">
+              <div className="min-w-0 text-xs leading-snug text-ink2">
                 <span className="mono text-ink">{e.id}</span> caught: the {(ROLE_LABEL[e.from] ?? e.from).toLowerCase()} was wrong,
                 the {(ROLE_LABEL[e.to] ?? e.to).toLowerCase()} got it right
               </div>
@@ -224,7 +224,7 @@ function Traffic({ m }: { m: Mission }) {
         {picked && <Picked q={picked} models={m.models} onClose={() => setPicked(null)} />}
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11.5px] text-ink2">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-ink2">
         <Key dot="bg-s1 shadow-[0_0_6px] shadow-s1" label="routing" />
         <Key dot="bg-warn" label="escalated to a larger model" />
         <Key dot="bg-good" label="right" />
@@ -426,8 +426,8 @@ function Meter({ label, hint, value, foot, dim, accent }: { label: string; hint:
         <Label className="text-ink2">{label}</Label>
       </div>
       <div className={`num mt-2 text-[34px] font-semibold leading-none tracking-[-0.02em] ${accent ? "text-good" : dim ? "text-ink2" : "text-ink"}`}>{value}</div>
-      <div className="mt-2 text-[11.5px] text-ink3">{hint}</div>
-      <div className="mt-1 text-[11.5px] text-ink2">{foot}</div>
+      <div className="mt-2 text-xs text-ink3">{hint}</div>
+      <div className="mt-1 text-xs text-ink2">{foot}</div>
     </div>
   );
 }
@@ -452,13 +452,13 @@ function Picked({ q, models, onClose }: { q: Q; models: Record<string, string>; 
           <div className="mt-1 text-[13px] leading-snug text-ink">{q.q}</div></div>
         <button type="button" onClick={onClose} aria-label="Close" className="text-ink3 hover:text-ink"><Icon name="x" size={13} /></button>
       </div>
-      <table className="mt-3 w-full text-[11.5px]">
+      <table className="mt-3 w-full text-xs">
         <tbody className="divide-y divide-line2">
           <Row name="NeuroRoute" r={`${route}${q.nr.esc > 0 && q.nr.first === q.nr.final ? " · verified" : ""}`} cost={q.nr.cost} ms={q.nr.ms} ok={q.nr.ok} />
           <Row name="Fixed" r="Large + checker" cost={q.fixed.cost} ms={q.fixed.ms} ok={q.fixed.ok} dim />
         </tbody>
       </table>
-      <div className="mono mt-2 text-[10.5px] text-ink3">{models[q.nr.final] ?? ""}{q.nr.conf != null ? ` · confidence ${q.nr.conf.toFixed(2)}` : ""}</div>
+      <div className="mono mt-2 text-xs text-ink3">{models[q.nr.final] ?? ""}{q.nr.conf != null ? ` · confidence ${q.nr.conf.toFixed(2)}` : ""}</div>
     </div>
   );
 }
@@ -470,7 +470,7 @@ function Summary({ t }: { t: Totals }) {
       <div className="bg-panel px-6 py-4">
         <Label>Result</Label>
         <div className="num mt-1 text-[28px] font-semibold leading-none text-good">−{pct}%</div>
-        <div className="mt-1 text-[11.5px] text-ink3">cost, {usd(t.nrCost, 2)} vs {usd(t.fxCost, 2)}</div>
+        <div className="mt-1 text-xs text-ink3">cost, {usd(t.nrCost, 2)} vs {usd(t.fxCost, 2)}</div>
       </div>
       <div className="bg-panel px-6 py-4 text-[13px] leading-relaxed text-ink2">
         <span className="text-ink">{t.n} questions.</span> {t.esc} got a second step after a weak check (a larger model, an independent checker, or both);
@@ -484,9 +484,14 @@ function Summary({ t }: { t: Totals }) {
 /* ------------------------------------------------------------------ 2. the save */
 
 function Saves({ m }: { m: Mission }) {
-  const [i, setI] = useState(0);
-  const [hold, setHold] = useState(false);
+  // #/mission?save=G-107 opens that save, scrolls to it and holds it (for demos and recordings)
+  const wanted = new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("save");
+  const start = Math.max(0, m.saves.findIndex((x) => x.id === wanted));
+  const [i, setI] = useState(start);
+  const [hold, setHold] = useState(!!wanted);
+  const ref = useRef<HTMLElement>(null);
   const n = m.saves.length;
+  useEffect(() => { if (wanted) ref.current?.scrollIntoView({ block: "start" }); }, [wanted]);
   useEffect(() => {
     if (n < 2 || hold) return;
     const id = window.setInterval(() => setI((k) => (k + 1) % n), 9000);
@@ -494,8 +499,9 @@ function Saves({ m }: { m: Mission }) {
   }, [n, hold]);
   const s = n ? m.saves[i % n] : null;
   const esc = s?.decisions.find((d) => d.action === "escalate");
+  const model = (role: string) => m.models[role] ?? role;
   return (
-    <section className="px-6 pb-12" aria-labelledby="save-title" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
+    <section ref={ref} className="px-6 pb-12" aria-labelledby="save-title" onMouseEnter={() => setHold(true)} onMouseLeave={() => { if (!wanted) setHold(false); }}>
       <div className="flex flex-wrap items-end gap-3 border-t border-line2 pt-8">
         <div className="max-w-3xl">
           <Label>The save</Label>
@@ -511,7 +517,7 @@ function Saves({ m }: { m: Mission }) {
           <div className="ml-auto flex items-center gap-1" role="tablist" aria-label="Saves">
             {m.saves.map((x, k) => (
               <button key={x.id} type="button" role="tab" aria-selected={k === i % n} aria-label={`Save ${k + 1}: ${x.id}`} onClick={() => setI(k)}
-                className={`mono rounded px-2 py-1 text-[10.5px] transition-colors ${k === i % n ? "bg-raised text-ink" : "text-ink3 hover:text-ink"}`}>{x.id}</button>
+                className={`mono rounded px-2 py-1 text-xs transition-colors ${k === i % n ? "bg-raised text-ink" : "text-ink3 hover:text-ink"}`}>{x.id}</button>
             ))}
           </div>
         )}
@@ -527,14 +533,14 @@ function Saves({ m }: { m: Mission }) {
             <Label>expected <span className="normal-case tracking-normal text-ink2">{s.expected}</span></Label>
           </div>
           <ol className="grid lg:grid-cols-3">
-            <Step n={1} state="fail" title={`${ROLE_LABEL[s.first_role] ?? s.first_role}`} meta="first answer">
+            <Step n={1} state="fail" title={`${ROLE_LABEL[s.first_role] ?? s.first_role}`} meta={`first answer · ${model(s.first_role)}`}>
               <span className="text-ink2 line-through decoration-crit/70 decoration-1">{clip(s.first_answer)}</span>
             </Step>
             <Step n={2} state="check" title="Confidence check" meta={esc ? "escalate" : "check"}>
               <Gauge v={esc?.confidence ?? null} />
               <div className="mt-3 text-[12px] leading-relaxed text-ink2">{esc ? plainReason(esc.reason) : "Confidence too low."}</div>
             </Step>
-            <Step n={3} state="pass" title={`${ROLE_LABEL[s.final_role] ?? s.final_role}`} meta="final answer" last
+            <Step n={3} state="pass" title={`${ROLE_LABEL[s.final_role] ?? s.final_role}`} meta={`final answer · ${model(s.final_role)}`} last
               foot={<>confidence <span className="text-ink">{s.confidence?.toFixed(2) ?? "–"}</span> · {usd(s.cost_usd, 5)} whole route · {(s.latency_ms / 1000).toFixed(1)} s</>}>
               <span className="text-ink">{clip(s.final_answer, 360)}</span>
             </Step>
@@ -559,7 +565,7 @@ function Step({ n, state, title, meta, children, foot, last }: { n: number; stat
         </div>
       </div>
       <div className="mt-3 flex-1 whitespace-pre-line text-[13px] leading-relaxed">{children}</div>
-      {foot && <div className="mono mt-3 text-[10.5px] text-ink3">{foot}</div>}
+      {foot && <div className="mono mt-3 text-xs text-ink3">{foot}</div>}
       {!last && <span className="absolute -right-[9px] top-[22px] z-10 hidden h-4 w-4 place-items-center rounded-full border border-line bg-panel text-ink3 lg:grid" aria-hidden><Icon name="chevron" size={9} /></span>}
     </li>
   );
@@ -571,7 +577,7 @@ function Gauge({ v }: { v: number | null }) {
     <div>
       <div className="flex items-baseline gap-2">
         <span className="num text-[30px] font-semibold leading-none text-ink">{v != null ? v.toFixed(2) : "–"}</span>
-        <span className="text-[11.5px] text-ink3">of 1.00 · needs 0.60 to stay</span>
+        <span className="text-xs text-ink3">of 1.00 · needs 0.60 to stay</span>
       </div>
       <div className="relative mt-3 h-1.5 rounded-full bg-raised">
         <div className="absolute inset-y-0 left-0 rounded-full bg-warn" style={{ width: `${pct}%` }} />

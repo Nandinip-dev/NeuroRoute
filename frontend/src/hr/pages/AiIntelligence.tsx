@@ -154,7 +154,7 @@ function WorkforceInsights() {
               {s.link && <a href={s.link} className="text-xs text-s1 hover:underline">Open</a>}
             </div>))}</div>
         )}
-        <p className="mt-2 text-[11px] text-ink2">Signals are computed by fixed rules from the records. They are prompts to look, not conclusions about people.</p>
+        <p className="mt-2 text-xs text-ink2">Signals are computed by fixed rules from the records. They are prompts to look, not conclusions about people.</p>
       </Panel>
       {narr && (
         <Panel title="AI summary">

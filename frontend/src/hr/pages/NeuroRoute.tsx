@@ -195,8 +195,7 @@ export default function NeuroRoutePage() {
         <div className="flex flex-wrap items-center gap-2">
           <Button kind="primary" icon="play" onClick={() => go("/mission")}>Mission Control</Button>
           <Button icon="flag" onClick={escalationReplay}>Replay an escalation</Button>
-          <Button icon="chart" onClick={() => go("#benchmark")}>Benchmark</Button>
-          <Button kind="ghost" icon="external" onClick={() => go("#how")}>Engine console</Button>
+                    <Button kind="ghost" icon="external" onClick={() => go("#how")}>Engine console</Button>
         </div>
       </div>
       {o ? <Savings o={o} /> : <Loading rows={2} />}
@@ -249,29 +248,28 @@ function BenchStrip() {
         <div className="flex items-center gap-2"><span className={`h-1.5 w-1.5 rounded-full ${d.meta.simulated ? "bg-warn" : "bg-good"}`} />
           <Label className="text-ink2">Measured · {d.meta.simulated ? "simulated models" : "real models"}</Label></div>
         <div className="mt-2 text-[15px] font-semibold leading-snug text-ink">NeuroRoute vs the fixed pipeline</div>
-        <div className="mt-1 text-[11.5px] text-ink3">{d.meta.n_items} held-out questions, same questions both ways · run {date}</div>
+        <div className="mt-1 text-xs text-ink3">{d.meta.n_items} held-out questions, same questions both ways · run {date}</div>
       </div>
       <Metric label="Cost per question" value={pct(c.cost_change_pct)} tone="good" hint="vs largest model + checker" />
       <Metric label="Typical response time" value={pct(c.p50_latency_change_pct)} tone="good" hint="median, end to end" />
       <Metric label="Task success" value={`${pts(c.task_success_change_pts)} pts`} tone={ci[1] > 0 ? "good" : ci[2] < 0 ? "warn" : undefined}
         hint={`95% CI ${pts(ci[1] * 100)} to ${pts(ci[2] * 100)}`} />
       <div className="flex flex-col justify-center gap-2 bg-panel px-4 py-3">
-        <button onClick={() => go("/mission")} className="inline-flex items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-[12px] font-medium text-page hover:opacity-90"><Icon name="play" size={11} />Watch the run</button>
-        <button onClick={() => go("#benchmark")} className="text-[12px] text-ink2 hover:text-ink">Full report</button>
+        <Button icon="chart" onClick={() => go("#benchmark")}>Full report</Button>
       </div>
     </div>
   );
 }
 
 const Label = ({ children, className = "" }: { children: ReactNode; className?: string }) =>
-  <span className={`mono text-[10.5px] uppercase tracking-[0.08em] text-ink3 ${className}`}>{children}</span>;
+  <span className={`mono text-xs uppercase tracking-[0.08em] text-ink3 ${className}`}>{children}</span>;
 
 function Metric({ label, value, tone, hint }: { label: string; value: string; tone?: "good" | "warn"; hint?: string }) {
   return (
     <div className="bg-panel px-5 py-4">
-      <Label>{label}</Label>
+      <div className="text-[12.5px] font-medium text-ink2">{label}</div>
       <div className={`num mt-2 text-[30px] font-semibold leading-none tracking-[-0.02em] ${tone === "good" ? "text-good" : tone === "warn" ? "text-warn-ink" : "text-ink"}`}>{value}</div>
-      {hint && <div className="num mt-2 text-[11px] text-ink3">{hint}</div>}
+      {hint && <div className="num mt-2 text-xs text-ink3">{hint}</div>}
     </div>
   );
 }
@@ -302,9 +300,9 @@ function Savings({ o }: { o: Overview }) {
 function Tile({ label, value, hint, tone, muted }: { label: string; value: string; hint?: ReactNode; tone?: "good"; muted?: boolean }) {
   return (
     <div className="min-w-0 bg-panel px-4 py-3.5">
-      <div className="truncate"><Label>{label}</Label></div>
+      <div className="truncate text-[12.5px] font-medium text-ink2">{label}</div>
       <div className={`num mt-2 text-[24px] font-semibold leading-none tracking-[-0.02em] ${tone === "good" ? "text-good" : muted ? "text-ink2" : "text-ink"}`}><CountText text={value} /></div>
-      {hint && <div className="mt-1.5 line-clamp-2 text-[11px] leading-snug text-ink3" title={typeof hint === "string" ? hint : undefined}>{hint}</div>}
+      {hint && <div className="mt-1.5 line-clamp-2 text-xs leading-snug text-ink3" title={typeof hint === "string" ? hint : undefined}>{hint}</div>}
     </div>
   );
 }
@@ -421,7 +419,7 @@ function Stage({ d, models }: { d: Detail; models: Overview["models"] }) {
               <g key={s.key}>
                 <path d={arc(a0, a1, RING_R)} fill="none" strokeWidth={10} strokeLinecap="round"
                   stroke={cur ? toneColor(b.tone) : on ? alpha("var(--color-s1)", 55) : "transparent"} className={cur ? "nr-ring-cur" : undefined} />
-                <text x={lx} y={ly + 3} textAnchor={lx < CX - 8 ? "end" : lx > CX + 8 ? "start" : "middle"} fontSize={11}
+                <text x={lx} y={ly + 3} textAnchor={lx < CX - 8 ? "end" : lx > CX + 8 ? "start" : "middle"} fontSize={12}
                   fill={cur ? "var(--color-ink)" : on ? "var(--color-ink2)" : "var(--color-ink3)"} fontWeight={cur ? 600 : 400}>{s.label}</text>
               </g>
             );
@@ -432,16 +430,16 @@ function Stage({ d, models }: { d: Detail; models: Overview["models"] }) {
           <circle cx={CX} cy={CY} r={R - 8} fill={alpha("var(--color-s1)", 7)} />
           <foreignObject x={CX - R + 8} y={CY - 52} width={(R - 8) * 2} height={104}>
             <div className="flex h-full flex-col items-center justify-center text-center leading-tight">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-s1-ink">NeuroRoute</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-s1-ink">NeuroRoute</div>
               <div key={i} className="nr-fade mt-1 text-[13px] font-semibold text-ink">{coreLabel(b)}</div>
-              <div className="mt-0.5 text-[10.5px] text-ink2">{coreSub(b, d)}</div>
+              <div className="mt-0.5 text-xs text-ink2">{coreSub(b, d)}</div>
             </div>
           </foreignObject>
 
           {/* input card */}
           <foreignObject x={IN.x} y={IN.y} width={IN.w} height={IN.h}>
             <div className={`flex h-full flex-col rounded-lg border bg-panel p-3 ${i === 0 ? "border-s1" : "border-line"}`}>
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink3"><Icon name="input" size={11} />Input · {d.row.feature_label}</div>
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink3"><Icon name="input" size={11} />Input · {d.row.feature_label}</div>
               <div className="mt-1.5 line-clamp-5 text-[12px] leading-snug text-ink">{d.trace.query}</div>
             </div>
           </foreignObject>
@@ -457,8 +455,8 @@ function Stage({ d, models }: { d: Detail; models: Overview["models"] }) {
                   <span className="h-6 w-1.5 shrink-0 rounded-full" style={{ background: ROLE_COLOR[r] }} />
                   <div className="min-w-0">
                     <div className="text-[12px] font-semibold text-ink">{ROLE_SHORT[r]}{r === "verifier" ? "" : " model"}</div>
-                    <div className="truncate text-[10.5px] text-ink2">{m?.name ?? "–"}</div>
-                    {m && <div className="num text-[10px] text-ink3">${m.price_in_per_m} / ${m.price_out_per_m} per M tokens{done && !used ? " · not needed" : ""}</div>}
+                    <div className="truncate text-xs text-ink2">{m?.name ?? "–"}</div>
+                    {m && <div className="num text-xs text-ink3">${m.price_in_per_m} / ${m.price_out_per_m} per M tokens{done && !used ? " · not needed" : ""}</div>}
                   </div>
                 </div>
               </foreignObject>
@@ -469,14 +467,14 @@ function Stage({ d, models }: { d: Detail; models: Overview["models"] }) {
           <foreignObject x={OUT.x} y={OUT.y} width={OUT.w} height={OUT.h}>
             <div className={`flex h-full flex-col rounded-lg border bg-panel p-3 transition-opacity duration-300 ${done ? "" : "opacity-40"}`}
               style={{ borderColor: done ? toneColor(b.tone) : "var(--color-line)" }}>
-              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink3"><Icon name="check" size={11} />Output</div>
+              <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-ink3"><Icon name="check" size={11} />Output</div>
               {done ? <>
-                <div className="mt-1.5 line-clamp-3 text-[11.5px] leading-snug text-ink">{answer || "–"}</div>
-                <div className="mt-auto space-y-0.5 pt-1 text-[10.5px] text-ink2">
+                <div className="mt-1.5 line-clamp-3 text-xs leading-snug text-ink">{answer || "–"}</div>
+                <div className="mt-auto space-y-0.5 pt-1 text-xs text-ink2">
                   <div className="num">{usdAuto(d.trace.usage?.cost_usd)} · {ms(d.trace.usage?.latency_ms)}</div>
                   <div>Confidence <span className="num text-ink">{d.trace.confidence?.toFixed(2) ?? "–"}</span></div>
                 </div>
-              </> : <div className="mt-2 text-[11px] text-ink3">Waiting for the answer…</div>}
+              </> : <div className="mt-2 text-xs text-ink3">Waiting for the answer…</div>}
             </div>
           </foreignObject>
         </svg>
@@ -487,7 +485,7 @@ function Stage({ d, models }: { d: Detail; models: Overview["models"] }) {
         <div className="flex flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1" aria-live="polite">
             <div className="flex items-center gap-2 text-[13px] font-medium text-ink">
-              <span className="num rounded bg-raised px-1.5 text-[11px] text-ink2">{i + 1}/{beats.length}</span>
+              <span className="num rounded bg-raised px-1.5 text-xs text-ink2">{i + 1}/{beats.length}</span>
               <span style={{ color: b.tone ? toneColor(b.tone) : undefined }}>{b.title}</span>
             </div>
             <div className="mt-0.5 truncate text-xs text-ink2" title={b.detail}>{b.detail}</div>
@@ -500,14 +498,14 @@ function Stage({ d, models }: { d: Detail; models: Overview["models"] }) {
           {beats.map((x, k) => (
             <li key={k}>
               <button onClick={() => { setI(k); setPlaying(false); }} title={`${x.title}: ${x.detail}`}
-                className={`whitespace-nowrap rounded-md border px-2 py-0.5 text-[11px] transition-colors ${k === i ? "border-s1 bg-s1/10 text-ink" : k < i ? "border-line text-ink2" : "border-line2 text-ink3"}`}
+                className={`min-h-7 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs transition-colors ${k === i ? "border-s1 bg-s1/10 text-ink" : k < i ? "border-line text-ink2" : "border-line2 text-ink3"}`}
                 style={x.tone === "warn" && k <= i ? { borderColor: "var(--color-warn)" } : undefined}>
                 {x.from && x.to ? `${ROLE_SHORT[x.from]} → ${ROLE_SHORT[x.to]}` : x.stage === "model" || x.stage === "check" ? `${ROLE_SHORT[x.role ?? ""] ?? x.role}${x.checker ? " check" : ""}` : RING.find((s) => s.key === x.stage)?.label ?? (x.stage === "input" ? "Input" : "Answer")}
               </button>
             </li>
           ))}
         </ol>
-        <button className="mt-1 inline-flex items-center gap-1 text-xs text-s1-ink hover:underline" onClick={() => setShowGraph((v) => !v)}>
+        <button className="mt-1 inline-flex min-h-6 items-center gap-1 text-xs text-s1-ink hover:underline" onClick={() => setShowGraph((v) => !v)}>
           <Icon name={showGraph ? "down" : "chevron"} size={11} />{showGraph ? "Hide" : "Show"} the full execution graph (every node, with timings)
         </button>
       </div>
@@ -599,7 +597,7 @@ function TryIt({ o, onRun, className = "" }: { o: Overview | null; onRun: (r: Ru
               <img src={img.url} alt="" className="h-8 w-8 rounded object-cover" />
               <span className="max-w-[180px] truncate">{img.name}</span>
               <span className="text-ink3">· read by the vision model first</span>
-              <button type="button" onClick={() => setImg(null)} aria-label="Remove image" className="text-ink3 hover:text-ink"><Icon name="x" size={11} /></button>
+              <button type="button" onClick={() => setImg(null)} aria-label="Remove image" className="nr-hit rounded text-ink3 hover:text-ink"><Icon name="x" size={11} /></button>
             </span>
           ) : (
             <button type="button" onClick={() => fileRef.current?.click()}
@@ -615,22 +613,22 @@ function TryIt({ o, onRun, className = "" }: { o: Overview | null; onRun: (r: Ru
               <span className="num font-medium text-ink">{budget ? usdAuto(budget) : "No cap ($0.02 default)"}</span>
             </div>
             <input type="range" min={0} max={BUDGETS.length - 1} step={1} value={bi} onChange={(e) => onBudget(Number(e.target.value))}
-              className="mt-1.5 w-full accent-[var(--color-s1)]" aria-label="Cost cap per question" />
-            <div className="flex justify-between text-[10px] text-ink3"><span>Tight</span><span>Generous</span></div>
+              className="mt-1.5 h-6 w-full cursor-pointer accent-[var(--color-s1)]" aria-label="Cost cap per question" />
+            <div className="flex justify-between text-xs text-ink3"><span>Tight</span><span>Generous</span></div>
           </label>
           <div className="flex flex-wrap items-center gap-3">
             <Check checked={compare} onChange={setCompare}>Also run the fixed pipeline</Check>
             <Button kind="primary" icon="play" disabled={busy || q.trim().length < 3} onClick={() => go_(q.trim(), budget, compare)}>{busy ? "Running…" : "Run"}</Button>
           </div>
         </div>
-        <p className="text-[11px] text-ink2">A lower cap makes NeuroRoute plan a cheaper route (a smaller model, or no second check). After a run, moving the slider re-runs the same question at the new cap.</p>
+        <p className="text-xs text-ink2">A lower cap makes NeuroRoute plan a cheaper route (a smaller model, or no second check). After a run, moving the slider re-runs the same question at the new cap.</p>
         {last?.fixed && <Compare a={last.adaptive.row} f={last.fixed.row} />}
         {tried.length > 0 && (
           <div>
             <div className="mb-1 text-xs font-medium text-ink2">Your runs on this page</div>
             <div className="overflow-x-auto"><table className="w-full table-fixed text-[12px]">
               <colgroup><col className="w-[70px]" /><col /><col className="w-[72px]" /><col className="w-[76px]" /><col className="w-[30%]" /></colgroup>
-              <thead><tr className="text-left text-[11px] text-ink3"><th className="py-1 font-normal">Cap</th><th className="py-1 font-normal">Route</th><th className="py-1 text-right font-normal">Cost</th><th className="py-1 text-right font-normal">Confidence</th><th className="py-1 text-right font-normal">Question</th></tr></thead>
+              <thead><tr className="text-left text-xs text-ink3"><th className="py-1 font-normal">Cap</th><th className="py-1 font-normal">Route</th><th className="py-1 text-right font-normal">Cost</th><th className="py-1 text-right font-normal">Confidence</th><th className="py-1 text-right font-normal">Question</th></tr></thead>
               <tbody>{tried.map((t) => (
                 <tr key={t.at} className="border-t border-line2">
                   <td className="num py-1">{t.budget ? usdAuto(t.budget) : "none"}</td>
@@ -654,7 +652,7 @@ function Compare({ a, f }: { a: Row; f: Row }) {
     <div className={`rounded-md border p-3 ${accent ? "border-s1/50" : "border-line"}`}>
       <div className="text-xs font-medium text-ink">{name}</div>
       <div className="mt-1.5"><Route steps={r.steps} esc={r.escalations} /></div>
-      <dl className="mt-2 grid grid-cols-3 gap-1 text-[11px]">
+      <dl className="mt-2 grid grid-cols-3 gap-1 text-xs">
         <div><dt className="text-ink3">Cost</dt><dd className="num text-ink">{usdAuto(r.cost_usd)}</dd></div>
         <div><dt className="text-ink3">Time</dt><dd className="num text-ink">{ms(r.latency_ms)}</dd></div>
         <div><dt className="text-ink3">Confidence</dt><dd className="num text-ink">{r.confidence?.toFixed(2) ?? "–"}</dd></div>
@@ -667,7 +665,7 @@ function Compare({ a, f }: { a: Row; f: Row }) {
         {saved != null && <Badge tone={saved > 0 ? "real" : "warn"}>{saved > 0 ? `${Math.round(saved * 100)}% cheaper with NeuroRoute` : "Fixed was cheaper this time"}</Badge>}
       </div>
       <div className="grid gap-2 sm:grid-cols-2">{col(a, "NeuroRoute", true)}{col(f, "Fixed pipeline", false)}</div>
-      <p className="mt-1 text-[11px] text-ink2">Compare the answers, not only the cost: open both in the history below. One question is an example, not a benchmark; the benchmark page has the measured result over many questions.</p>
+      <p className="mt-1 text-xs text-ink2">Compare the answers, not only the cost: open both in the history below. One question is an example, not a benchmark; the benchmark page has the measured result over many questions.</p>
     </div>
   );
 }
@@ -680,8 +678,8 @@ function Route({ steps, esc }: { steps: { role: string; check: boolean }[]; esc?
         const c = ROLE_COLOR[st.role] ?? "var(--color-ink3)";
         return (
           <span key={k} className="inline-flex items-center gap-0.5">
-            {k > 0 && <span className="text-[10px] text-ink3">{st.check ? "✓" : "›"}</span>}
-            <span className="rounded px-1.5 py-px text-[10.5px] font-medium text-ink" title={st.check ? `${ROLE_SHORT[st.role] ?? st.role} model checked the answer` : ROLE_HINT[st.role]}
+            {k > 0 && <span className="text-xs text-ink3">{st.check ? "✓" : "›"}</span>}
+            <span className="rounded px-1.5 py-px text-xs font-medium text-ink" title={st.check ? `${ROLE_SHORT[st.role] ?? st.role} model checked the answer` : ROLE_HINT[st.role]}
               style={st.check ? { boxShadow: `inset 0 0 0 1px ${alpha(c, 70)}` } : { background: alpha(c, 22), boxShadow: `inset 0 0 0 1px ${alpha(c, 55)}` }}>
               {ROLE_SHORT[st.role] ?? st.role}{st.check ? " check" : ""}</span>
           </span>
@@ -725,10 +723,10 @@ function History({ o, reloadKey, playing, onPlay }: { o: Overview | null; reload
             { key: "at", label: "When", render: (x) => <span className={`whitespace-nowrap text-xs ${x.id === playing ? "font-medium text-s1-ink" : "text-ink2"}`}>{x.id === playing && "▶ "}{fmtDateTime(x.at)}</span> },
             { key: "feature", label: "Feature", render: (x) => <span className="whitespace-nowrap text-xs">{x.feature_label}{x.mode === "fixed" && <span className="ml-1 text-ink3">(fixed)</span>}</span> },
             { key: "q", label: "Question and why", render: (x) => <div className="max-w-[240px]"><span className="block truncate text-xs" title={x.question}>{x.question}</span>
-              <span className="block truncate text-[11px] text-ink2" title={[...x.reasons, ...x.decisions.map((d) => d.reason)].join("\n")}>{x.reasons.join("; ") || "–"}</span></div> },
+              <span className="block truncate text-xs text-ink2" title={[...x.reasons, ...x.decisions.map((d) => d.reason)].join("\n")}>{x.reasons.join("; ") || "–"}</span></div> },
             { key: "cx", label: "Complexity", render: (x) => <span className="whitespace-nowrap text-xs"><span className="num">{x.complexity?.toFixed(2) ?? "–"}</span> <span className="text-ink2">{SEV_LABEL[x.severity ?? ""] ?? ""}</span></span> },
             { key: "route", label: "Route", render: (x) => <Route steps={x.steps} esc={x.escalations} /> },
-            { key: "conf", label: "Confidence", align: "r", render: (x) => <span className={`num text-xs ${x.status === "low_confidence" ? "text-warn" : ""}`}>{x.confidence?.toFixed(2) ?? "–"}</span> },
+            { key: "conf", label: "Confidence", align: "r", render: (x) => <span className={`num text-xs ${x.status === "low_confidence" ? "text-warn-ink" : ""}`}>{x.confidence?.toFixed(2) ?? "–"}</span> },
             { key: "cost", label: "Cost", align: "r", render: (x) => <span className="num text-xs">{usdAuto(x.cost_usd)}</span> },
             { key: "lat", label: "Time", align: "r", render: (x) => <span className="num text-xs">{ms(x.latency_ms)}</span> },
           ]} /></div>}

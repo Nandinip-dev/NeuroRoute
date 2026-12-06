@@ -1,5 +1,5 @@
 // Building blocks for the HR app: data hooks, page header, forms, dialogs, server-side tables, toasts.
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "../components/icons";
 import { Badge, Button, Empty, Skeleton, type Tone } from "../components/ui";
 import { ApiError, http, qs, type Me, type PageOf } from "./api";
@@ -71,7 +71,7 @@ export function Toaster() {
           <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${t.tone === "crit" ? "bg-crit/15 text-crit" : t.tone === "good" ? "bg-good/15 text-good" : "bg-s1/15 text-s1"}`}>
             <Icon name={t.tone === "crit" ? "alert" : t.tone === "good" ? "check" : "info"} size={11} /></span>
           <span className="pt-px leading-snug text-ink">{t.text}</span>
-          <button className="ml-auto text-ink3 hover:text-ink" aria-label="Dismiss" onClick={() => setItems((xs) => xs.filter((x) => x.id !== t.id))}><Icon name="x" size={12} /></button>
+          <button className="nr-hit ml-auto rounded p-0.5 text-ink3 hover:text-ink" aria-label="Dismiss" onClick={() => setItems((xs) => xs.filter((x) => x.id !== t.id))}><Icon name="x" size={12} /></button>
           <span aria-hidden className={`nr-countdown absolute bottom-0 left-0 h-[2px] w-full origin-left ${t.tone === "crit" ? "bg-crit/60" : t.tone === "good" ? "bg-good/60" : "bg-s1/60"}`}
             style={{ animationDuration: t.tone === "crit" ? "7000ms" : "3500ms" }} />
         </div>
@@ -102,11 +102,20 @@ export function SampleBadge({ title = "Fictional sample data generated for this 
 
 export function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange: (v: T) => void; tabs: { key: T; label: ReactNode; count?: number }[] }) {
   return (
-    <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
+    <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b border-line"
+      onKeyDown={(e) => {
+        const i = tabs.findIndex((t) => t.key === value);
+        const j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+        if (j == null || !tabs.length) return;
+        e.preventDefault();
+        const k = (j + tabs.length) % tabs.length;
+        onChange(tabs[k].key);
+        (e.currentTarget.children[k] as HTMLElement | undefined)?.focus();
+      }}>
       {tabs.map((t) => (
-        <button key={t.key} role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}
+        <button key={t.key} role="tab" aria-selected={value === t.key} tabIndex={value === t.key ? 0 : -1} onClick={() => onChange(t.key)}
           className={`-mb-px flex items-center gap-1.5 whitespace-nowrap border-b-2 px-3 py-2 text-[13px] transition-colors ${value === t.key ? "border-s1 font-medium text-ink" : "border-transparent text-ink2 hover:text-ink"}`}>
-          {t.label}{t.count != null && <span className="rounded bg-raised px-1.5 text-[11px] text-ink2">{t.count}</span>}
+          {t.label}{t.count != null && <span className="rounded bg-raised px-1.5 text-xs text-ink2">{t.count}</span>}
         </button>
       ))}
     </div>
@@ -188,7 +197,7 @@ export function Person({ p, sub }: { p: { name: string; code?: string; designati
       <Avatar name={p.name} size={30} />
       <span className="min-w-0">
         <span className="block truncate text-[13px] font-medium text-ink">{p.name}</span>
-        <span className="block truncate text-[11px] text-ink2">{sub ?? [p.code, p.designation].filter(Boolean).join(" · ")}</span>
+        <span className="block truncate text-xs text-ink2">{sub ?? [p.code, p.designation].filter(Boolean).join(" · ")}</span>
       </span>
     </span>
   );
@@ -198,9 +207,9 @@ export function Person({ p, sub }: { p: { name: string; code?: string; designati
 export function Field({ label: l, hint, children, className = "", required }: { label: ReactNode; hint?: ReactNode; children: ReactNode; className?: string; required?: boolean }) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1 block text-xs font-medium text-ink2">{l}{required && <span className="text-crit"> *</span>}</span>
+      <span className="mb-1 block text-xs font-medium text-ink2">{l}{required && <><span aria-hidden className="text-crit"> *</span><span className="sr-only"> (required)</span></>}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-ink3">{hint}</span>}
+      {hint && <span className="mt-1 block text-xs text-ink3">{hint}</span>}
     </label>
   );
 }
@@ -234,23 +243,43 @@ export function useFormState<T extends Record<string, unknown>>(init: T) {
 }
 
 // ---------------------------------------------------------------- dialogs
-export function Modal({ open, onClose, title, sub, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; sub?: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+const FOCUSABLE = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+/** Dialog behaviour shared by Modal and Drawer. Esc is handled on the dialog itself, so a dialog opened inside another closes alone. */
+function useDialog(open: boolean, onClose: () => void) {
   const ref = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   useEffect(() => {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
-    const t = setTimeout(() => ref.current?.querySelector<HTMLElement>("input, select, textarea, button:not([aria-label='Close'])")?.focus(), 30);
-    const on = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", on);
-    return () => { clearTimeout(t); window.removeEventListener("keydown", on); prev?.focus?.(); };
-  }, [open, onClose]);
+    const t = setTimeout(() => {
+      const el = ref.current;
+      if (el && !el.contains(document.activeElement))
+        (el.querySelector<HTMLElement>("input, select, textarea, button:not([aria-label='Close'])") ?? el).focus();
+    }, 30);
+    return () => { clearTimeout(t); prev?.focus?.(); };
+  }, [open]);
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") { e.stopPropagation(); onClose(); return; }
+    if (e.key !== "Tab" || !ref.current) return;
+    const els = Array.from(ref.current.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((x) => x.offsetParent !== null);
+    if (!els.length) return;
+    const first = els[0], last = els[els.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  };
+  return { ref, titleId, onKeyDown };
+}
+const CLOSE_BTN = "nr-hit nr-press rounded p-1 text-ink2 hover:bg-raised hover:text-ink";
+
+export function Modal({ open, onClose, title, sub, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; sub?: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+  const { ref, titleId, onKeyDown } = useDialog(open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={ref} role="dialog" aria-modal="true" className={`nr-rise w-full ${wide ? "max-w-3xl" : "max-w-lg"} rounded-lg border border-line bg-panel shadow-[var(--nr-shadow-lg)]`}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={onKeyDown} className={`nr-rise w-full outline-none ${wide ? "max-w-3xl" : "max-w-lg"} rounded-lg border border-line bg-panel shadow-[var(--nr-shadow-lg)]`}>
         <header className="flex items-start gap-3 border-b border-line2 px-5 py-3.5">
-          <div className="min-w-0 flex-1"><h2 className="text-[15px] font-semibold text-ink">{title}</h2>{sub && <p className="mt-0.5 text-[12.5px] text-ink2">{sub}</p>}</div>
-          <button aria-label="Close" onClick={onClose} className="rounded p-1 text-ink2 hover:bg-raised hover:text-ink"><Icon name="x" /></button>
+          <div className="min-w-0 flex-1"><h2 id={titleId} className="text-[15px] font-semibold text-ink">{title}</h2>{sub && <p className="mt-0.5 text-[12.5px] text-ink2">{sub}</p>}</div>
+          <button aria-label="Close" onClick={onClose} className={CLOSE_BTN}><Icon name="x" /></button>
         </header>
         <div className="max-h-[70vh] overflow-y-auto px-5 py-4">{children}</div>
         {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-line2 px-5 py-3">{footer}</footer>}
@@ -260,19 +289,14 @@ export function Modal({ open, onClose, title, sub, children, footer, wide }: { o
 }
 
 export function Drawer({ open, onClose, title, sub, children, footer }: { open: boolean; onClose: () => void; title: ReactNode; sub?: ReactNode; children: ReactNode; footer?: ReactNode }) {
-  useEffect(() => {
-    if (!open) return;
-    const on = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", on);
-    return () => window.removeEventListener("keydown", on);
-  }, [open, onClose]);
+  const { ref, titleId, onKeyDown } = useDialog(open, onClose);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <aside role="dialog" aria-modal="true" className="nr-fade flex h-full w-full max-w-2xl flex-col border-l border-line bg-panel shadow-[var(--nr-shadow-lg)]">
+      <aside ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onKeyDown={onKeyDown} className="nr-fade flex outline-none h-full w-full max-w-2xl flex-col border-l border-line bg-panel shadow-[var(--nr-shadow-lg)]">
         <header className="flex items-start gap-3 border-b border-line2 px-5 py-3.5">
-          <div className="min-w-0 flex-1"><h2 className="text-[15px] font-semibold text-ink">{title}</h2>{sub && <div className="mt-0.5 text-xs text-ink2">{sub}</div>}</div>
-          <button aria-label="Close" onClick={onClose} className="rounded p-1 text-ink2 hover:bg-raised hover:text-ink"><Icon name="x" /></button>
+          <div className="min-w-0 flex-1"><h2 id={titleId} className="text-[15px] font-semibold text-ink">{title}</h2>{sub && <div className="mt-0.5 text-xs text-ink2">{sub}</div>}</div>
+          <button aria-label="Close" onClick={onClose} className={CLOSE_BTN}><Icon name="x" /></button>
         </header>
         <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && <footer className="flex flex-wrap justify-end gap-2 border-t border-line2 px-5 py-3">{footer}</footer>}
@@ -356,16 +380,16 @@ export function DataTable<T>({ path, params = {}, columns, onRow, searchPlacehol
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="border-b border-line bg-sunken/70 text-[11px] uppercase tracking-[0.05em] text-ink3">
+              <tr className="border-b border-line bg-sunken/70 text-xs uppercase tracking-[0.05em] text-ink3">
                 {columns.map((c) => {
                   const active = sort === c.sort || sort === `-${c.sort}`;
                   return (
                     <th key={c.key} scope="col" className={`whitespace-nowrap px-4 py-2.5 font-medium ${c.align === "r" ? "text-right" : ""}`}
                       aria-sort={active ? (sort!.startsWith("-") ? "descending" : "ascending") : undefined}>
                       {c.sort ? (
-                        <button className={`inline-flex items-center gap-1 uppercase tracking-[inherit] hover:text-ink ${active ? "text-ink" : ""}`}
+                        <button className={`inline-flex min-h-6 items-center gap-1 uppercase tracking-[inherit] hover:text-ink ${active ? "text-ink" : ""}`}
                           onClick={() => setSort(sort === c.sort ? `-${c.sort}` : sort === `-${c.sort}` ? null : c.sort!)}>
-                          {c.label}<span className="text-[10px] text-ink3">{active ? (sort!.startsWith("-") ? "▼" : "▲") : "↕"}</span>
+                          {c.label}<span className="text-xs text-ink3">{active ? (sort!.startsWith("-") ? "▼" : "▲") : "↕"}</span>
                         </button>
                       ) : c.label}
                     </th>
@@ -381,7 +405,7 @@ export function DataTable<T>({ path, params = {}, columns, onRow, searchPlacehol
                 <tr><td colSpan={columns.length}><Empty>{dq ? `No results for “${dq}”.` : empty}</Empty></td></tr>
               ) : data?.items.map((row, i) => (
                 <tr key={rowKey ? rowKey(row) : i} onClick={onRow ? () => onRow(row) : undefined} tabIndex={onRow ? 0 : undefined}
-                  onKeyDown={onRow ? (e) => { if (e.key === "Enter") onRow(row); } : undefined}
+                  onKeyDown={onRow ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onRow(row); } } : undefined}
                   className={`border-b border-line2 transition-colors last:border-0 ${onRow ? "cursor-pointer outline-none hover:bg-raised/60 focus-visible:bg-raised" : ""} ${loading ? "opacity-60" : ""}`}>
                   {columns.map((c) => <td key={c.key} className={`num px-4 py-3 align-middle ${c.align === "r" ? "text-right" : ""} ${c.className ?? ""}`}>{c.render(row)}</td>)}
                 </tr>
@@ -425,11 +449,11 @@ export function SimpleTable<T>({ rows, columns, onRow, empty = "Nothing here yet
   return (
     <div className="overflow-x-auto">
       <table className="w-full border-collapse text-left text-[13px]">
-        <thead><tr className="border-b border-line text-[11px] uppercase tracking-[0.05em] text-ink3">{columns.map((c) => <th key={c.key} className={`whitespace-nowrap px-3 py-2.5 font-medium ${c.align === "r" ? "text-right" : ""}`}>{c.label}</th>)}</tr></thead>
+        <thead><tr className="border-b border-line text-xs uppercase tracking-[0.05em] text-ink3">{columns.map((c) => <th key={c.key} className={`whitespace-nowrap px-3 py-2.5 font-medium ${c.align === "r" ? "text-right" : ""}`}>{c.label}</th>)}</tr></thead>
         <tbody>
           {rows.map((r, i) => (
             <tr key={rowKey ? rowKey(r) : i} onClick={onRow ? () => onRow(r) : undefined} tabIndex={onRow ? 0 : undefined}
-              onKeyDown={onRow ? (e) => { if (e.key === "Enter") onRow(r); } : undefined}
+              onKeyDown={onRow ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onRow(r); } } : undefined}
               className={`border-b border-line2 transition-colors last:border-0 ${onRow ? "cursor-pointer outline-none hover:bg-raised/60 focus-visible:bg-raised" : ""}`}>
               {columns.map((c) => <td key={c.key} className={`num px-3 py-3 ${c.align === "r" ? "text-right" : ""} ${c.className ?? ""}`}>{c.render(r)}</td>)}
             </tr>
@@ -451,7 +475,7 @@ export function KVList({ rows }: { rows: [ReactNode, ReactNode][] }) {
 /** Advisory label shown under every AI output. */
 export function AiNote({ text, simulated }: { text?: string; simulated?: boolean }) {
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-ink2">
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink2">
       <Badge tone="accent"><Icon name="sparkle" size={11} />AI · advisory</Badge>
       {simulated && <Badge tone="sim" title="The AI engine is running in demo mode with simulated models">Demo mode: simulated AI</Badge>}
       <span>{text ?? "Check the source before acting. Decisions stay with authorised people."}</span>

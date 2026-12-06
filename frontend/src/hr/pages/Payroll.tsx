@@ -160,7 +160,7 @@ function RunView({ id }: { id: number }) {
         <SimpleTable rows={slips} onRow={(s) => go(`/payroll/payslip/${s.id}`)} empty={r.status === "draft" ? "Calculate the run to create payslips." : "No match."} columns={[
           { key: "e", label: "Employee", render: (s) => <Person p={s.employee} /> },
           { key: "c", label: "Annual CTC", align: "r", render: (s) => inr(s.annual_ctc) },
-          { key: "d", label: "Paid days", align: "r", render: (s) => <>{Number(s.payable_days)}{Number(s.lop_days) > 0 && <span className="ml-1 text-[11px] text-warn-ink">(−{Number(s.lop_days)})</span>}</> },
+          { key: "d", label: "Paid days", align: "r", render: (s) => <>{Number(s.payable_days)}{Number(s.lop_days) > 0 && <span className="ml-1 text-xs text-warn-ink">(−{Number(s.lop_days)})</span>}</> },
           { key: "g", label: "Gross", align: "r", render: (s) => inr(s.gross) },
           { key: "x", label: "Deductions", align: "r", render: (s) => inr(s.total_deductions) },
           { key: "n", label: "Net", align: "r", render: (s) => <b className="font-semibold">{inr(s.net_pay)}</b> },
@@ -196,13 +196,13 @@ function Payslip({ id }: { id: number }) {
           <Lines title="Deductions" rows={s.deductions} total={s.total_deductions} />
         </div>
         <div className="flex items-center justify-between rounded-md bg-s1/[0.07] px-4 py-3"><span className="text-[13px] font-medium text-ink">Net pay</span><span className="num text-xl font-semibold text-ink">{inr(s.net_pay)}</span></div>
-        <p className="mt-3 text-[11px] text-ink2">Employer contributions (not part of take-home): {inr(s.employer_contributions)} · Annual CTC {inr(s.annual_ctc)}</p>
+        <p className="mt-3 text-xs text-ink2">Employer contributions (not part of take-home): {inr(s.employer_contributions)} · Annual CTC {inr(s.annual_ctc)}</p>
         <div className="mt-4 print:hidden">
           <button className="inline-flex items-center gap-1 text-xs text-s1-ink hover:underline" onClick={() => setTrace(!trace)}><Icon name={trace ? "down" : "chevron"} size={12} />How this was calculated</button>
-          {trace && <ol className="mono mt-2 list-decimal space-y-0.5 rounded-md border border-line bg-sunken py-2 pl-8 pr-3 text-[11.5px] text-ink2">{s.calc_trace.map((t, i) => <li key={i}>{t}</li>)}</ol>}
+          {trace && <ol className="mono mt-2 list-decimal space-y-0.5 rounded-md border border-line bg-sunken py-2 pl-8 pr-3 text-xs text-ink2">{s.calc_trace.map((t, i) => <li key={i}>{t}</li>)}</ol>}
         </div>
       </article>
-      <p className="text-[11px] text-ink3">Calculated by the payroll engine's fixed rules (no AI involved). Statutory rates are sample settings for this demo organisation.</p>
+      <p className="text-xs text-ink3">Calculated by the payroll engine's fixed rules (no AI involved). Statutory rates are sample settings for this demo organisation.</p>
     </div>
   );
 }

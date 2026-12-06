@@ -127,7 +127,7 @@ export default function Forecast() {
               </div>
             ) : <p className="mt-3 text-xs text-ink2">Names are shown only to HR admins. You see department totals.</p>}
           </Panel>
-          <p className="text-[11px] text-ink2">{a.advisory}</p>
+          <p className="text-xs text-ink2">{a.advisory}</p>
         </div>
       )}
     </div>

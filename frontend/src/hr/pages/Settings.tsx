@@ -92,7 +92,7 @@ function StructureTab() {
     <div className="space-y-4">
       <Panel title="Branches" pad={false} right={<Button icon="plus" onClick={() => setEdit({ kind: "branch", row: null })}>Add branch</Button>}>
         <SimpleTable rows={s.branches} rowKey={(b) => b.id} onRow={(b) => setEdit({ kind: "branch", row: b })} columns={[
-          { key: "n", label: "Branch", render: (b) => <div>{b.name} {b.is_headquarters && <Badge tone="accent">HQ</Badge>}<div className="text-[11px] text-ink2">{b.address}</div></div> },
+          { key: "n", label: "Branch", render: (b) => <div>{b.name} {b.is_headquarters && <Badge tone="accent">HQ</Badge>}<div className="text-xs text-ink2">{b.address}</div></div> },
           { key: "c", label: "Code", render: (b) => <span className="num">{b.code}</span> },
           { key: "s", label: "State", render: (b) => b.state ?? "–" },
           { key: "e", label: "People", align: "r", render: (b) => <span className="num">{b.employees}</span> },
@@ -101,7 +101,7 @@ function StructureTab() {
       </Panel>
       <Panel title="Departments" pad={false} right={<Button icon="plus" onClick={() => setEdit({ kind: "department", row: null })}>Add department</Button>}>
         <SimpleTable rows={s.departments} rowKey={(d) => d.id} onRow={(d) => setEdit({ kind: "department", row: d })} columns={[
-          { key: "n", label: "Department", render: (d) => <div>{d.name}<div className="text-[11px] text-ink2">{d.parent_id ? `Part of ${deptName(d.parent_id)}` : d.description}</div></div> },
+          { key: "n", label: "Department", render: (d) => <div>{d.name}<div className="text-xs text-ink2">{d.parent_id ? `Part of ${deptName(d.parent_id)}` : d.description}</div></div> },
           { key: "c", label: "Code", render: (d) => <span className="num">{d.code}</span> },
           { key: "h", label: "Head", render: (d) => d.head ? <Person p={d.head} /> : "–" },
           { key: "cc", label: "Cost centre", render: (d) => d.cost_center ?? "–" },
@@ -192,7 +192,7 @@ function UsersTab() {
           <Button kind="primary" icon="plus" onClick={() => setEdit("new")}>Add user</Button>
         </>}
         columns={[
-          { key: "n", label: "User", render: (u) => <div><div>{u.full_name}</div><div className="text-[11px] text-ink2">{u.email}</div></div> },
+          { key: "n", label: "User", render: (u) => <div><div>{u.full_name}</div><div className="text-xs text-ink2">{u.email}</div></div> },
           { key: "e", label: "Employee record", render: (u) => u.employee ? <span className="text-xs">{u.employee.code} · {u.employee.designation}</span> : <span className="text-xs text-ink2">None</span> },
           { key: "r", label: "Roles", render: (u) => <div className="flex flex-wrap gap-1">{u.roles.map((r) => <Badge key={r.id} tone={r.key === "employee" ? "neutral" : "accent"}>{r.name}</Badge>)}{u.is_platform_admin && <Badge tone="warn">Platform</Badge>}</div> },
           { key: "l", label: "Last sign-in", render: (u) => <span className="text-xs text-ink2">{u.last_login_at ? fmtDateTime(u.last_login_at) : "Never"}</span> },
@@ -267,7 +267,7 @@ function RolesTab() {
       <Panel title="Roles" pad={false} right={d.can_edit && <Button icon="plus" onClick={() => setEdit("new")}>Custom role</Button>}
         sub="Every permission is checked on the server for each request. Hiding a menu item is never the only protection.">
         <SimpleTable rows={d.roles} rowKey={(x) => x.id} onRow={(x) => !x.is_system && d.can_edit && setEdit(x)} columns={[
-          { key: "n", label: "Role", render: (x) => <div>{x.name} {!x.is_system && <Badge>Custom</Badge>}<div className="text-[11px] text-ink2">{x.description}</div></div> },
+          { key: "n", label: "Role", render: (x) => <div>{x.name} {!x.is_system && <Badge>Custom</Badge>}<div className="text-xs text-ink2">{x.description}</div></div> },
           { key: "p", label: "Permissions", align: "r", render: (x) => <span className="num">{x.permissions.length}</span> },
           { key: "u", label: "Users", align: "r", render: (x) => <span className="num">{x.users}</span> },
         ]} />
@@ -277,10 +277,10 @@ function RolesTab() {
           <table className="w-full text-[12px]">
             <thead className="sticky top-0 bg-panel"><tr className="border-b border-line2 text-left text-ink2"><th className="px-3 py-2 font-medium">Permission</th>{shown.map((x) => <th key={x.id} className="px-2 py-2 text-center font-medium">{x.name}</th>)}</tr></thead>
             <tbody>{d.modules.map((m) => (<Fragment key={m.module}>
-              <tr className="bg-raised/50"><td colSpan={shown.length + 1} className="px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink2">{label(m.module)}</td></tr>
+              <tr className="bg-raised/50"><td colSpan={shown.length + 1} className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-ink2">{label(m.module)}</td></tr>
               {m.permissions.map((p) => (
                 <tr key={p.code} className="border-b border-line2">
-                  <td className="px-3 py-1.5"><div>{p.description}</div><div className="num text-[10px] text-ink2">{p.code}</div></td>
+                  <td className="px-3 py-1.5"><div>{p.description}</div><div className="num text-xs text-ink2">{p.code}</div></td>
                   {shown.map((x) => <td key={x.id} className="px-2 py-1.5 text-center">{x.permissions.includes(p.code) ? <span className="text-good" aria-label="yes">●</span> : <span className="text-line" aria-label="no">·</span>}</td>)}
                 </tr>))}
             </Fragment>))}</tbody>
@@ -316,7 +316,7 @@ function RoleModal({ role, modules, onClose, onDone }: { role: Role | null; modu
       </div>
       <div className="mt-3 space-y-3">{modules.map((m) => (
         <div key={m.module}>
-          <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink2">{label(m.module)}</div>
+          <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink2">{label(m.module)}</div>
           <div className="grid gap-1 sm:grid-cols-2">{m.permissions.map((p) => {
             const locked = !can(p.code) || p.code === "payroll.approve" || p.code === "platform.manage";
             return <label key={p.code} className={`flex gap-2 text-[12px] ${locked ? "opacity-50" : "cursor-pointer"}`}>
@@ -340,9 +340,9 @@ function WorkflowsTab() {
       {r.data.map((w) => (
         <Panel key={w.entity_type} title={w.name} sub={w.customised ? "Customised" : "Default"} right={can("workflows.manage") ? <Button icon="edit" onClick={() => setEdit(w)}>Edit</Button> : undefined}>
           <ol className="space-y-2">{w.steps.map((s, i) => (
-            <li key={i} className="flex items-center gap-2 text-[13px]"><span className="num flex h-5 w-5 items-center justify-center rounded-full bg-raised text-[11px]">{i + 1}</span>
+            <li key={i} className="flex items-center gap-2 text-[13px]"><span className="num flex h-5 w-5 items-center justify-center rounded-full bg-raised text-xs">{i + 1}</span>
               {s.label}{s.min_days ? <span className="text-xs text-ink2">only when {s.min_days}+ days</span> : null}</li>))}</ol>
-          <p className="mt-3 text-[11px] text-ink2">Nobody can approve their own request. If an approver is missing, HR takes the step.</p>
+          <p className="mt-3 text-xs text-ink2">Nobody can approve their own request. If an approver is missing, HR takes the step.</p>
         </Panel>
       ))}
       {edit && <WorkflowModal w={edit} onClose={() => setEdit(null)} onDone={() => { setEdit(null); r.reload(); }} />}
@@ -403,8 +403,8 @@ function AuditTab() {
         ]} />
       {open && <Modal open onClose={() => setOpen(null)} title={label(open.action)} sub={fmtDateTime(open.at)}>
         <KVList rows={[["Who", open.user ?? "System"], ["Record", `${label(open.entity_type)}${open.entity_id ? ` #${open.entity_id}` : ""}`], ["Summary", open.summary], ["From", open.ip]]} />
-        {open.changes && <pre className="mt-3 max-h-64 overflow-auto rounded bg-raised p-2 text-[11px]">{JSON.stringify(open.changes, null, 2)}</pre>}
-        <p className="mt-2 text-[11px] text-ink2">Sensitive values (salary, personal data) are recorded as changed without their contents.</p>
+        {open.changes && <pre className="mt-3 max-h-64 overflow-auto rounded bg-raised p-2 text-xs">{JSON.stringify(open.changes, null, 2)}</pre>}
+        <p className="mt-2 text-xs text-ink2">Sensitive values (salary, personal data) are recorded as changed without their contents.</p>
       </Modal>}
     </>
   );

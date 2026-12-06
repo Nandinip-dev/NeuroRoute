@@ -57,9 +57,9 @@ function Mine() {
           <div className="text-xs text-ink2">{t ? new Date(`${t.date}T00:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "Today"}</div>
           {t?.shift && <div className="mt-0.5 text-[13px] text-ink">{t.shift.name} shift · {t.shift.start}–{t.shift.end} <span className="text-ink2">({t.shift.grace_minutes} min grace)</span></div>}
           <div className="mt-3 flex items-center gap-6">
-            <div><div className="text-[11px] text-ink2">In</div><div className="num text-lg font-semibold">{fmtTime(r?.check_in)}</div></div>
-            <div><div className="text-[11px] text-ink2">Out</div><div className="num text-lg font-semibold">{fmtTime(r?.check_out)}</div></div>
-            {r && <div><div className="text-[11px] text-ink2">Status</div><Pill status={r.status} /></div>}
+            <div><div className="text-xs text-ink2">In</div><div className="num text-lg font-semibold">{fmtTime(r?.check_in)}</div></div>
+            <div><div className="text-xs text-ink2">Out</div><div className="num text-lg font-semibold">{fmtTime(r?.check_out)}</div></div>
+            {r && <div><div className="text-xs text-ink2">Status</div><Pill status={r.status} /></div>}
           </div>
           {t && !t.working_day && <p className="mt-2 text-xs text-ink2">Not a working day for your shift.</p>}
           {t?.on_leave && <p className="mt-2 text-xs text-ink2">You're on approved leave today.</p>}
@@ -247,7 +247,7 @@ function Shifts() {
           </div>
         </Modal>
       )}
-      <p className="mt-3 flex items-center gap-1.5 text-[11px] text-ink3"><Icon name="info" size={12} />Holidays are managed under Leave → Holidays.</p>
+      <p className="mt-3 flex items-center gap-1.5 text-xs text-ink3"><Icon name="info" size={12} />Holidays are managed under Leave → Holidays.</p>
     </Panel>
   );
 }

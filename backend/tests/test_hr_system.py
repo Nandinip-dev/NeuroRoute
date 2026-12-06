@@ -409,6 +409,20 @@ def test_predictive_analytics_scope_and_people_visibility(hr):
     assert n["ai"]["status"] in ("ok", "low_confidence")
 
 
+def test_assistant_reads_an_attached_image_and_reports_each_model_step(hr):
+    png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+    r = hr.login("hr.admin").post("/api/v1/ai/ask", json={"question": "What net pay does this payslip show?",
+                                                          "image": {"kind": "image", "mime": "image/png", "data": png}})
+    assert r.status_code == 200, r.text
+    route = r.json()["route"]
+    roles = [s["role"] for s in route["steps"]]
+    assert roles[0] == "vision" and len(roles) >= 2 and all(s["model"] for s in route["steps"])
+    assert r.json()["records"] == []  # a question about the image is answered from the image, not the asker's records
+    # people without the engine console still see the plain route, without models or cost
+    plain = hr.login("employee").post("/api/v1/ai/ask", json={"question": "How many leave days do I have?"}).json()["route"]
+    assert "steps" not in plain and "cost_usd" not in plain and plain["model"]
+
+
 def test_letters_are_drafts_and_hide_pay_without_salary_access(hr):
     hr.login("hr.admin")
     r = hr.post("/api/v1/ai/documents/draft", json={"kind": "contract", "employee_id": 12}).json()

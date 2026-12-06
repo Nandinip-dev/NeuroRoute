@@ -60,10 +60,10 @@ export default function Playground() {
           placeholder="e.g. Compare FY 2024-25 and FY 2025-26 revenue growth and explain the drivers."
           className="nr-input w-full resize-y p-3 text-[13.5px] leading-relaxed" />
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] text-ink3">Examples</span>
+          <span className="mr-1 text-xs text-ink3">Examples</span>
           {EXAMPLES.map((x) => (
             <button key={x.q} title={x.q} onClick={() => setQuery(x.q)}
-              className="rounded border border-line bg-raised px-2 py-0.5 text-[11px] text-ink2 transition-colors hover:border-line-hover hover:text-ink">{x.label}</button>
+              className="rounded border border-line bg-raised px-2 py-0.5 text-xs text-ink2 transition-colors hover:border-line-hover hover:text-ink">{x.label}</button>
           ))}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line2 pt-3 text-xs">
@@ -79,7 +79,7 @@ export default function Playground() {
               <input value={maxUsd} onChange={(e) => setMaxUsd(e.target.value.replace(/[^0-9.]/g, ""))} inputMode="decimal" placeholder="none" aria-label="Spending cap in US dollars" className="nr-input h-7 w-24 pl-5 pr-2 text-xs" /></span>
           </label>
           <span className="ml-auto flex items-center gap-2">
-            <span className="hidden text-[11px] text-ink3 sm:inline">Ctrl + Enter</span>
+            <span className="hidden text-xs text-ink3 sm:inline">Ctrl + Enter</span>
             <Button kind="primary" onClick={run} disabled={busy || !query.trim()}>{busy ? "Running…" : <>Run <Icon name="chevron" size={12} /></>}</Button>
           </span>
         </div>

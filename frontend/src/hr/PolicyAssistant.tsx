@@ -9,9 +9,12 @@ import { clean, type AiOut } from "./ai";
 import { setQuery } from "./router";
 
 /** How NeuroRoute handled one answer. cost_usd and log_id come only for people who can open the engine console. */
-type Route = { model: string | null; escalated: boolean; latency_ms: number | null; cost_usd?: number | null; log_id?: number };
+type Step = { role: string; label: string; model: string };
+type Route = { model: string | null; escalated: boolean; latency_ms: number | null; cost_usd?: number | null; log_id?: number;
+  steps?: Step[]; final_model?: string | null; voice?: boolean };
+type Img = { mime: string; data: string; name: string; url: string };
 type Answer = AiOut & { records?: string[]; route?: Route };
-type Turn = { q: string; a: Answer; voice?: boolean };
+type Turn = { q: string; a: Answer; voice?: boolean; img?: string };
 
 export default function PolicyAssistant({ compact = false, full = false, initial }: { compact?: boolean; full?: boolean; initial?: string }) {
   const sugg = useApi<string[]>(`${V1}/ai/suggestions`);
@@ -21,19 +24,27 @@ export default function PolicyAssistant({ compact = false, full = false, initial
   const { busy, run } = useAction();
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { if ((turns.length || pending) && full) end.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, [turns, pending, full]);
+  const [img, setImgState] = useState<Img | null>(null);
+  // read through a ref: the mic hands its transcript to the `ask` it captured when recording started,
+  // so the image must be the one attached now, not the one attached then
+  const imgRef = useRef<Img | null>(null);
+  const setImg = (i: Img | null) => { imgRef.current = i; setImgState(i); };
   const ask = async (question: string, voice = false) => {
     if (question.trim().length < 3 || busy) return;
+    const sent = imgRef.current;
     setPending(question);
-    setQ("");
-    const r = await run(() => http.post<Answer>(`${V1}/ai/ask`, { question, voice }));
+    setQ(""); setImg(null);
+    const image = sent ? { kind: "image", mime: sent.mime, data: sent.data, name: sent.name } : undefined;
+    const r = await run(() => http.post<Answer>(`${V1}/ai/ask`, { question, voice, ...(image ? { image } : {}) }));
     setPending("");
-    if (r) setTurns((t) => [...t.slice(full ? -19 : -2), { q: question, a: r, voice }]);
+    if (r) setTurns((t) => [...t.slice(full ? -19 : -2), { q: question, a: r, voice, img: sent?.url }]);
+    else { setQ((cur) => cur || question); if (sent && !imgRef.current) setImg(sent); }  // failed: give the question and image back
   };
   // a question handed over from Ctrl+K search (#/assistant?q=…) is asked once
   const asked = useRef<string | null>(null);
   useEffect(() => { if (initial && asked.current !== initial) { asked.current = initial; setQuery("q", null); ask(initial); } /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [initial]);
   const shown = full ? turns : turns.slice(-1);
-  if (full) return <FullChat turns={turns} pending={pending} busy={busy} q={q} setQ={setQ} ask={ask} clear={() => setTurns([])} sugg={sugg.data ?? []} end={end} />;
+  if (full) return <FullChat turns={turns} pending={pending} busy={busy} q={q} setQ={setQ} ask={ask} clear={() => setTurns([])} sugg={sugg.data ?? []} end={end} img={img} setImg={setImg} />;
   return (
     <Panel title="HR Assistant" sub="Ask about your leave, pay, appraisal, goals or any HR policy. Personal answers come from your own records; policy answers quote the policy."
       right={turns.length > 0 ? <Button kind="ghost" onClick={() => setTurns([])}>Clear</Button> : undefined}>
@@ -61,9 +72,23 @@ export default function PolicyAssistant({ compact = false, full = false, initial
 const SUGG_ICON: IconName[] = ["calendar", "wallet", "book", "target", "shield", "clock"];
 
 /** The full-page assistant: an inviting empty state with suggested questions, a conversation, and a large composer. */
-function FullChat({ turns, pending, busy, q, setQ, ask, clear, sugg, end }: { turns: Turn[]; pending: string; busy: boolean; q: string; setQ: (s: string) => void;
-  ask: (s: string, voice?: boolean) => void; clear: () => void; sugg: string[]; end: React.RefObject<HTMLDivElement | null> }) {
+function FullChat({ turns, pending, busy, q, setQ, ask, clear, sugg, end, img, setImg }: { turns: Turn[]; pending: string; busy: boolean; q: string; setQ: (s: string) => void;
+  ask: (s: string, voice?: boolean) => void; clear: () => void; sugg: string[]; end: React.RefObject<HTMLDivElement | null>;
+  img: Img | null; setImg: (i: Img | null) => void }) {
   const empty = turns.length === 0 && !pending;
+  const fileRef = useRef<HTMLInputElement>(null);
+  const reading = useRef<FileReader | null>(null);
+  useEffect(() => () => reading.current?.abort(), []);
+  const pick = (f: File | undefined) => {
+    if (!f) return;
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type)) { toast("Use a PNG, JPEG, WebP or GIF image.", "crit"); return; }
+    if (f.size > 4_000_000) { toast("Images up to 4 MB, please.", "crit"); return; }
+    reading.current?.abort();  // only the latest pick wins
+    const rd = new FileReader();
+    reading.current = rd;
+    rd.onload = () => { if (reading.current !== rd) return; const url = String(rd.result); setImg({ mime: f.type, data: url.split(",")[1] ?? "", name: f.name, url }); };
+    rd.readAsDataURL(f);
+  };
   const last = turns[turns.length - 1];
   return (
     <div className="flex flex-col">
@@ -90,13 +115,13 @@ function FullChat({ turns, pending, busy, q, setQ, ask, clear, sugg, end }: { tu
       ) : (
         <div className="space-y-5 pb-4">
           <div className="flex items-center justify-between">
-            <span className="mono text-[10.5px] uppercase tracking-[0.08em] text-ink3">Conversation{turns.length ? ` · ${turns.length} ${turns.length === 1 ? "answer" : "answers"}` : ""}</span>
+            <span className="mono text-xs uppercase tracking-[0.08em] text-ink3">Conversation{turns.length ? ` · ${turns.length} ${turns.length === 1 ? "answer" : "answers"}` : ""}</span>
             <button type="button" onClick={clear} className="text-[12px] text-ink2 hover:text-ink">New conversation</button>
           </div>
           {turns.map((t, i) => <TurnView key={i} t={t} />)}
           {pending && (
             <div className="nr-rise space-y-2">
-              <div className="flex justify-end"><span className="max-w-[85%] rounded-2xl rounded-br-md bg-s1 px-3.5 py-2 text-[13.5px] text-white">{pending}</span></div>
+              <div className="flex justify-end"><span className="max-w-[85%] rounded-2xl rounded-br-md bg-s1-solid px-3.5 py-2 text-[13.5px] text-white">{pending}</span></div>
               <div className="flex items-center gap-3">
                 <AiMark />
                 <span className="flex items-center gap-2.5 rounded-xl border border-line bg-panel px-3.5 py-2.5 text-[12.5px] text-ink2" aria-live="polite">
@@ -110,16 +135,27 @@ function FullChat({ turns, pending, busy, q, setQ, ask, clear, sugg, end }: { tu
       )}
       <form onSubmit={(e) => { e.preventDefault(); ask(q); }}
         className="sticky bottom-3 rounded-2xl border border-line bg-panel p-2 shadow-[var(--nr-shadow-lg)] focus-within:border-s1/60">
+        {img && (
+          <div className="mx-1 mb-1.5 inline-flex items-center gap-2 rounded-lg border border-line bg-sunken py-1 pl-1 pr-2 text-[12px] text-ink2">
+            <img src={img.url} alt="" className="h-9 w-9 rounded object-cover" />
+            <span className="max-w-[220px] truncate">{img.name}</span>
+            <span className="text-ink3">· a vision model reads it first</span>
+            <button type="button" onClick={() => setImg(null)} aria-label="Remove image" className="nr-hit rounded text-ink3 hover:text-ink"><Icon name="x" size={11} /></button>
+          </div>
+        )}
         <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={2} maxLength={500} aria-label="Your question"
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(q); } }}
-          placeholder="Ask anything, e.g. How many leave days do I have left?"
+          placeholder={img ? "Ask about the image, e.g. What net pay does this payslip show?" : "Ask anything, e.g. How many leave days do I have left?"}
           className="nr-bare block w-full resize-none bg-transparent px-2 py-1.5 text-[14px] leading-relaxed text-ink outline-none placeholder:text-ink3" />
         <div className="flex items-center gap-2 px-1">
-          <span className="inline-flex items-center gap-1.5 text-[11px] text-ink3"><Icon name="lock" size={11} />Reads only what you may see · advisory</span>
-          <span className="ml-auto mono text-[10.5px] text-ink3">{q.length}/500</span>
+          <span className="inline-flex items-center gap-1.5 text-xs text-ink3"><Icon name="lock" size={11} />Reads only what you may see · advisory</span>
+          <span className="ml-auto mono text-xs text-ink3">{q.length}/500</span>
+          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+          <button type="button" disabled={busy} onClick={() => fileRef.current?.click()} aria-label="Attach an image" title="Attach an image (e.g. a payslip)"
+            className="nr-hit nr-press grid h-8 w-8 place-items-center rounded-full border border-line text-ink2 hover:text-ink disabled:opacity-40"><Icon name="image" size={14} /></button>
           <MicButton disabled={busy} onText={(t) => ask(t, true)} onPartial={setQ} />
           <button type="submit" disabled={busy || q.trim().length < 3} aria-label="Ask"
-            className="grid h-8 w-8 place-items-center rounded-full bg-s1 text-white transition-opacity hover:bg-s1-hover disabled:opacity-40"><Icon name="up" size={14} /></button>
+            className="nr-hit nr-press grid h-8 w-8 place-items-center rounded-full bg-s1-solid text-white hover:bg-s1-solid-hover disabled:opacity-40"><Icon name="up" size={14} /></button>
         </div>
       </form>
       {last && <AiNote text={last.a.advisory} simulated={last.a.simulated} />}
@@ -169,7 +205,7 @@ function TurnView({ t }: { t: Turn }) {
   const text = records.length && /^Your records:/i.test(clean(a.answer)) ? "" : clean(a.answer);
   return (
     <div className="nr-rise">
-      <div className="mb-2 flex justify-end"><span className="max-w-[85%] rounded-2xl rounded-br-md bg-s1 px-3.5 py-2 text-[13.5px] text-white">{t.voice && <Icon name="mic" size={12} className="mr-1.5 inline -translate-y-px opacity-80" />}{q}</span></div>
+      <div className="mb-2 flex justify-end"><span className="max-w-[85%] rounded-2xl rounded-br-md bg-s1-solid px-3.5 py-2 text-[13.5px] text-white">{t.img && <img src={t.img} alt="Attached image" className="mb-1.5 block h-24 max-w-[220px] rounded-lg object-cover" />}{t.voice && <Icon name="mic" size={12} className="mr-1.5 inline -translate-y-px opacity-80" />}{q}</span></div>
       <div className="flex items-start gap-3">
       <AiMark />
       <div className="min-w-0 flex-1 rounded-xl rounded-tl-md border border-line bg-panel p-3.5" aria-live="polite">
@@ -181,12 +217,12 @@ function TurnView({ t }: { t: Turn }) {
             <ul className="space-y-0.5 text-[13px] text-ink">
               {records.map((r) => <li key={r} className="pl-3 before:-ml-3 before:mr-1.5 before:text-ink2 before:content-['•']">{r}</li>)}
             </ul>
-            <p className="mt-1 text-[11px] text-ink2">Quoted from the HR system, not generated. Payslip figures are from released payroll only.</p>
+            <p className="mt-1 text-xs text-ink2">Quoted from the HR system, not generated. Payslip figures are from released payroll only.</p>
           </div>
         )}
         {a.confidence_level === "low" && <p className="mt-1 text-xs text-warn-ink">The assistant isn't sure. Please confirm with HR before relying on this.</p>}
         {a.citations.length > 0 && <Sources items={a.citations} />}
-        {a.notes.map((n) => <p key={n} className="mt-1 text-[11px] text-ink2">{n}</p>)}
+        {a.notes.map((n) => <p key={n} className="mt-1 text-xs text-ink2">{n}</p>)}
         {a.route && a.status !== "error" && <RouteChip r={a.route} />}
       </div>
       </div>
@@ -201,11 +237,11 @@ function Sources({ items }: { items: AiOut["citations"] }) {
   return (
     <div className="mt-2">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] text-ink2">Sources</span>
+        <span className="text-xs text-ink2">Sources</span>
         {items.map((s, i) => (
           <button key={s.source_id} type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i}
-            className={`inline-flex max-w-[260px] items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] transition-colors ${open === i ? "border-s1/60 bg-s1/10 text-ink" : "border-line bg-panel text-ink2 hover:border-line-hover hover:text-ink"}`}>
-            <span className="num grid h-4 w-4 shrink-0 place-items-center rounded-full bg-s1/15 text-[10px] font-semibold text-s1-ink">{i + 1}</span>
+            className={`inline-flex max-w-[260px] items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs transition-colors ${open === i ? "border-s1/60 bg-s1/10 text-ink" : "border-line bg-panel text-ink2 hover:border-line-hover hover:text-ink"}`}>
+            <span className="num grid h-4 w-4 shrink-0 place-items-center rounded-full bg-s1/15 text-xs font-semibold text-s1-ink">{i + 1}</span>
             <span className="min-w-0 truncate" title={s.title ?? s.source_id}>{s.title ?? s.source_id}</span>
             {s.kind === "policy" && <span className="shrink-0 whitespace-nowrap text-ink3">· policy</span>}
           </button>
@@ -221,23 +257,38 @@ function Sources({ items }: { items: AiOut["citations"] }) {
   );
 }
 
-/** The route this answer took through NeuroRoute, in one line. */
+/** The route this answer took through NeuroRoute: each model step with its real model name, then time and cost. */
+const STEP_TONE: Record<string, string> = { vision: "border-good/50 bg-good/10 text-good-ink", t3: "border-warn/50 bg-warn/10 text-warn-ink",
+  verifier: "border-violet/50 bg-violet/10 text-ink", audio: "border-warn/50 bg-warn/10 text-warn-ink" };
 function RouteChip({ r }: { r: Route }) {
   const secs = r.latency_ms != null ? `${(r.latency_ms / 1000).toFixed(1)} s` : null;
   const cost = r.cost_usd != null ? (r.cost_usd < 0.001 ? `$${r.cost_usd.toFixed(5)}` : `$${r.cost_usd.toFixed(4)}`) : null;
+  const steps = (r.steps ?? []).filter((st, i, xs) => i === 0 || st.role !== xs[i - 1].role || st.model !== xs[i - 1].model);
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-line2 pt-2.5 text-[11px] text-ink2">
-      <span className="mono inline-flex items-center gap-1.5 text-[10.5px] uppercase tracking-[0.08em] text-ink3">
-        <span className={`h-1.5 w-1.5 rounded-full ${r.escalated ? "bg-warn" : "bg-s1"} shadow-[0_0_6px] ${r.escalated ? "shadow-warn" : "shadow-s1"}`} />Route</span>
-      {r.model && <span className="mono text-ink">{r.model}</span>}
-      {r.escalated && <Badge tone="warn" title="The first answer's check was weak, so a larger model answered">Escalated</Badge>}
-      {secs && <span className="mono num">{secs}</span>}
-      {cost && <span className="mono num">{cost}</span>}
-      {r.log_id != null && (
-        <a href={`#/neuroroute?play=${r.log_id}`} className="ml-auto inline-flex items-center gap-1 text-s1-ink underline-offset-2 hover:underline">
-          <Icon name="replay" size={11} />Replay this route
-        </a>
-      )}
+    <div className="mt-3 border-t border-line2 pt-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+        <span className="mono inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.08em] text-ink3">
+          <span className={`h-2 w-2 rounded-full ${r.escalated ? "bg-warn" : "bg-s1"} shadow-[0_0_6px] ${r.escalated ? "shadow-warn" : "shadow-s1"}`} />NeuroRoute</span>
+        {r.voice && <span className="inline-flex items-center gap-1 rounded-full border border-line px-2 py-0.5 text-[12px] text-ink2"><Icon name="mic" size={11} />voice</span>}
+        {steps.length ? steps.map((st, i) => (
+          <span key={i} className="inline-flex items-center gap-2">
+            {i > 0 && <Icon name="chevron" size={11} className="text-ink3" />}
+            <span className={`inline-flex items-center gap-1.5 rounded-lg border px-2 py-1 text-[12.5px] ${STEP_TONE[st.role] ?? "border-s1/40 bg-s1/10 text-s1-ink"}`}>
+              <b className="font-semibold">{st.label.replace(" model", "")}</b><span className="mono opacity-80">{st.model}</span>
+            </span>
+          </span>
+        )) : r.model && <span className="mono text-[12.5px] text-ink">{r.model}</span>}
+        {r.escalated && <Badge tone="warn" title="The first answer's check was weak, so a larger model answered">Escalated</Badge>}
+      </div>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-ink2">
+        {secs && <span className="mono num"><span className="text-ink3">time </span><span className="text-ink">{secs}</span></span>}
+        {cost && <span className="mono num"><span className="text-ink3">cost </span><span className="text-ink">{cost}</span></span>}
+        {r.log_id != null && (
+          <a href={`#/neuroroute?play=${r.log_id}`} className="ml-auto inline-flex items-center gap-1 text-s1-ink underline-offset-2 hover:underline">
+            <Icon name="replay" size={12} />Replay this route
+          </a>
+        )}
+      </div>
     </div>
   );
 }

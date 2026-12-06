@@ -66,7 +66,7 @@ function Board({ kind }: { kind: Kind }) {
             { key: "e", label: "Employee", render: (x) => <Person p={x.employee} sub={x.employee.department} /> },
             { key: "d", label: kind === "onboarding" ? "Joins" : "Last day", render: (x) => fmtDate(kind === "onboarding" ? x.join_date : x.exit_date) },
             { key: "p", label: "Progress", render: (x) => <ProgressBar p={x.progress} /> },
-            { key: "n", label: "Next task", render: (x) => x.next_task ? <div><div className="text-[13px]">{x.next_task.title}</div><div className="text-[11px] text-ink2">{label(x.next_task.owner)} · due {fmtDate(x.next_task.due_date)}</div></div> : <span className="text-ink2">All done</span> },
+            { key: "n", label: "Next task", render: (x) => x.next_task ? <div><div className="text-[13px]">{x.next_task.title}</div><div className="text-xs text-ink2">{label(x.next_task.owner)} · due {fmtDate(x.next_task.due_date)}</div></div> : <span className="text-ink2">All done</span> },
             { key: "o", label: "", render: (x) => x.progress.overdue ? <Badge tone="warn">{x.progress.overdue} overdue</Badge> : null },
           ]} />
       )}
@@ -133,11 +133,11 @@ function ChecklistBody({ id, kind }: { id: number; kind: Kind }) {
       <Panel title={`${label(kind)} tasks`} pad={false}>
         <SimpleTable rows={c.tasks} rowKey={(t) => t.id} empty="No checklist yet. HR starts one from the joiners list."
           columns={[
-            { key: "t", label: "Task", render: (t) => <div><div className={t.status === "done" ? "text-ink2 line-through" : ""}>{t.title}</div>{t.notes && <div className="text-[11px] text-ink2">{t.notes}</div>}</div> },
+            { key: "t", label: "Task", render: (t) => <div><div className={t.status === "done" ? "text-ink2 line-through" : ""}>{t.title}</div>{t.notes && <div className="text-xs text-ink2">{t.notes}</div>}</div> },
             { key: "c", label: "Category", render: (t) => label(t.category) },
             { key: "o", label: "Owner", render: (t) => t.owner === "hr" || t.owner === "it" ? t.owner.toUpperCase() : label(t.owner) },
             { key: "d", label: "Due", render: (t) => <span className={t.status === "pending" && t.due_date && t.due_date < todayIso() ? "text-warn-ink" : ""}>{fmtDate(t.due_date)}</span> },
-            { key: "s", label: "Status", render: (t) => <div><Pill status={t.status} />{t.completed_by && <div className="mt-0.5 text-[11px] text-ink2">by {t.completed_by}</div>}</div> },
+            { key: "s", label: "Status", render: (t) => <div><Pill status={t.status} />{t.completed_by && <div className="mt-0.5 text-xs text-ink2">by {t.completed_by}</div>}</div> },
             { key: "a", label: "", align: "r", render: (t) => t.can_update ? (
               <div className="flex justify-end gap-1.5">
                 {t.status === "pending" ? <Button disabled={busy} onClick={() => setStatus(t, "done")}>Mark done</Button> : <Button kind="ghost" disabled={busy} onClick={() => setStatus(t, "pending")}>Reopen</Button>}
@@ -148,7 +148,7 @@ function ChecklistBody({ id, kind }: { id: number; kind: Kind }) {
       <Panel title="Equipment" pad={false}>
         <SimpleTable rows={c.assets} rowKey={(a) => a.id} empty="No equipment issued."
           columns={[
-            { key: "t", label: "Item", render: (a) => <div><div>{a.asset_type}</div><div className="text-[11px] text-ink2">{a.description}</div></div> },
+            { key: "t", label: "Item", render: (a) => <div><div>{a.asset_type}</div><div className="text-xs text-ink2">{a.description}</div></div> },
             { key: "g", label: "Asset tag", render: (a) => <span className="num">{a.asset_tag}</span> },
             { key: "i", label: "Issued", render: (a) => fmtDate(a.issued_on) },
             { key: "r", label: "Returned", render: (a) => a.returned_on ? `${fmtDate(a.returned_on)} · ${a.condition_on_return ?? ""}` : <Badge tone="neutral">With employee</Badge> },

@@ -2,14 +2,14 @@ import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Legend, Line, LineCh
 import type { ReactNode } from "react";
 import { ACCENT, GRID, INK2, INK3, LINE, SERIES } from "../theme";
 
-const axis = { tick: { fontSize: 11, fill: INK3 }, stroke: LINE, tickLine: false };
+const axis = { tick: { fontSize: 12, fill: INK3 }, stroke: LINE, tickLine: false };
 // Bars grow and lines draw from their baseline once, so a reader sees magnitude and direction; skipped for reduced motion.
 const reduce = typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const anim = { isAnimationActive: !reduce, animationDuration: 550, animationEasing: "ease-out" as const };
 const cursor = { fill: "var(--nr-cursor)" };
-const inkText = (v: ReactNode) => <span style={{ color: INK2, fontSize: 11 }}>{v}</span>;
+const inkText = (v: ReactNode) => <span style={{ color: INK2, fontSize: 12 }}>{v}</span>;
 const keepOrder = (labels: string[]) => (item: { value?: unknown }) => labels.indexOf(String(item.value));
-const legendStyle = { fontSize: 11, paddingTop: 6 };
+const legendStyle = { fontSize: 12, paddingTop: 6 };
 
 /** Horizontal bars, one colour per entity (colour follows the entity, not its rank). */
 export function HBars({ data, fmt = (v: number) => String(v), height, labelWidth = 150 }: { data: { name: string; value: number; color?: string }[]; fmt?: (v: number) => string; height?: number; labelWidth?: number }) {
@@ -18,9 +18,9 @@ export function HBars({ data, fmt = (v: number) => String(v), height, labelWidth
       <BarChart data={data} layout="vertical" margin={{ left: 0, right: 64, top: 2, bottom: 2 }}>
         <CartesianGrid horizontal={false} stroke={GRID} />
         <XAxis type="number" {...axis} tickFormatter={fmt} />
-        <YAxis type="category" dataKey="name" width={labelWidth} {...axis} tick={{ fontSize: 11, fill: INK2 }} />
+        <YAxis type="category" dataKey="name" width={labelWidth} {...axis} tick={{ fontSize: 12, fill: INK2 }} />
         <Tooltip formatter={(v) => fmt(Number(v))} cursor={cursor} />
-        <Bar dataKey="value" radius={[0, 2, 2, 0]} barSize={12} {...anim} label={{ position: "right", fontSize: 11, fill: INK2, formatter: (v: unknown) => fmt(Number(v)) }}>
+        <Bar dataKey="value" radius={[0, 2, 2, 0]} barSize={12} {...anim} label={{ position: "right", fontSize: 12, fill: INK2, formatter: (v: unknown) => fmt(Number(v)) }}>
           {data.map((d, i) => <Cell key={i} fill={d.color ?? SERIES[0]} />)}
         </Bar>
       </BarChart>
@@ -36,7 +36,7 @@ export function GroupedBars({ data, series, fmt = (v: number) => String(v), heig
     <ResponsiveContainer width="100%" height={height}>
       <BarChart data={data} margin={{ left: -8, right: 8, top: 6 }} barGap={2}>
         <CartesianGrid vertical={false} stroke={GRID} />
-        <XAxis dataKey="name" {...axis} tick={{ fontSize: 11, fill: INK2 }} />
+        <XAxis dataKey="name" {...axis} tick={{ fontSize: 12, fill: INK2 }} />
         <YAxis {...axis} tickFormatter={fmt} domain={domain} width={52} />
         <Tooltip formatter={(v) => fmt(Number(v))} cursor={cursor} />
         <Legend wrapperStyle={legendStyle} iconType="square" iconSize={8} formatter={inkText} itemSorter={keepOrder(series.map((s) => s.label))} />
@@ -53,7 +53,7 @@ export function StackedShare({ data, series, height, labelWidth = 130 }: { data:
       <BarChart data={data} layout="vertical" margin={{ left: 0, right: 8 }} stackOffset="expand">
         <CartesianGrid horizontal={false} stroke={GRID} />
         <XAxis type="number" {...axis} tickFormatter={(v) => `${Math.round(v * 100)}%`} />
-        <YAxis type="category" dataKey="name" width={labelWidth} {...axis} tick={{ fontSize: 11, fill: INK2 }} />
+        <YAxis type="category" dataKey="name" width={labelWidth} {...axis} tick={{ fontSize: 12, fill: INK2 }} />
         <Tooltip formatter={(v, n, p) => {
           const row = p.payload as Record<string, number>;
           const tot = series.reduce((a, s) => a + (Number(row[s.key]) || 0), 0) || 1;
@@ -130,7 +130,7 @@ export function Reliability({ bins, color }: { bins: { confidence: number; accur
     <ResponsiveContainer width="100%" height={240}>
       <LineChart data={data} margin={{ left: -8, right: 12, top: 6, bottom: 8 }}>
         <CartesianGrid stroke={GRID} />
-        <XAxis dataKey="x" type="number" domain={[0, 1]} {...axis} label={{ value: "stated confidence", position: "insideBottom", offset: -4, fontSize: 10, fill: INK3 }} />
+        <XAxis dataKey="x" type="number" domain={[0, 1]} {...axis} label={{ value: "stated confidence", position: "insideBottom", offset: -4, fontSize: 12, fill: INK3 }} />
         <YAxis domain={[0, 1]} {...axis} width={40} />
         <Tooltip formatter={(v, name, p) => [`${(Number(v) * 100).toFixed(0)}% (n=${p.payload.n})`, name]} labelFormatter={(l) => `Stated ${Number(l).toFixed(2)}`} />
         <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} stroke="var(--color-mute)" strokeDasharray="4 4" ifOverflow="extendDomain" />
@@ -146,7 +146,7 @@ export function CostQuality({ points }: { points: { name: string; cost: number; 
     <ResponsiveContainer width="100%" height={230}>
       <ComposedChart margin={{ left: -4, right: 16, top: 10, bottom: 12 }}>
         <CartesianGrid stroke={GRID} />
-        <XAxis dataKey="cost" type="number" {...axis} tickFormatter={(v) => `$${Number(v).toFixed(2)}`} label={{ value: "cost per 1,000 questions", position: "insideBottom", offset: -6, fontSize: 10, fill: INK3 }} domain={[0, "auto"]} />
+        <XAxis dataKey="cost" type="number" {...axis} tickFormatter={(v) => `$${Number(v).toFixed(2)}`} label={{ value: "cost per 1,000 questions", position: "insideBottom", offset: -6, fontSize: 12, fill: INK3 }} domain={[0, "auto"]} />
         <YAxis dataKey="success" type="number" {...axis} tickFormatter={(v) => `${Number(v).toFixed(1)}%`} width={54} domain={["auto", "auto"]} />
         <ZAxis range={[70, 70]} />
         <Tooltip formatter={(v, n) => [n === "cost" ? `$${Number(v).toFixed(3)}` : `${Number(v).toFixed(1)}%`, n === "cost" ? "cost / 1k" : "task success"]} />

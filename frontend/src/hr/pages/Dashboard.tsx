@@ -1,7 +1,7 @@
 import { GroupedBars, HBars, SeriesLine } from "../../components/charts";
 import { Icon, type IconName } from "../../components/icons";
 import { Badge, Button } from "../../components/ui";
-import { ACCENT, GOOD, SERIES, WARN } from "../../theme";
+import { ACCENT, GOOD, SERIES, WARN, usdAuto } from "../../theme";
 import { http, V1, type Brief } from "../api";
 import PolicyAssistant from "../PolicyAssistant";
 import { Kbd, openPalette } from "../CommandPalette";
@@ -99,7 +99,7 @@ export default function Dashboard() {
           </Panel>
         )}
         {d.leave && (
-          <Panel title="Upcoming leave" sub="Approved, next 30 days" right={<a className="text-xs text-s1-ink hover:underline" href="#/leave?tab=calendar">Calendar</a>}>
+          <Panel title="Upcoming leave" sub="Approved, next 30 days" right={<a className="inline-flex min-h-6 min-w-6 items-center justify-center text-xs text-s1-ink hover:underline" href="#/leave?tab=calendar">Calendar</a>}>
             {d.leave.upcoming.length ? (
               <ul className="space-y-2.5">{d.leave.upcoming.slice(0, 6).map((l, i) => (
                 <li key={i} className="flex items-center gap-2"><Person p={l.employee} sub={`${fmtDate(l.start, { day: "numeric", month: "short" })}${l.end !== l.start ? ` – ${fmtDate(l.end, { day: "numeric", month: "short" })}` : ""} · ${days(l.days)}`} /></li>
@@ -112,17 +112,17 @@ export default function Dashboard() {
       {(d.recruitment || d.payroll) && (
         <div className="grid gap-4 lg:grid-cols-2">
           {d.recruitment && (
-            <Panel title="Hiring funnel" sub="Active applications by stage" right={<a className="text-xs text-s1-ink hover:underline" href="#/recruitment">Open pipeline</a>}>
+            <Panel title="Hiring funnel" sub="Active applications by stage" right={<a className="inline-flex min-h-6 min-w-6 items-center justify-center text-xs text-s1-ink hover:underline" href="#/recruitment">Open pipeline</a>}>
               <HBars data={d.recruitment.funnel} labelWidth={90} />
             </Panel>
           )}
           {d.payroll && (
-            <Panel title="Payroll runs" right={<a className="text-xs text-s1-ink hover:underline" href="#/payroll">Open payroll</a>}>
+            <Panel title="Payroll runs" right={<a className="inline-flex min-h-6 min-w-6 items-center justify-center text-xs text-s1-ink hover:underline" href="#/payroll">Open payroll</a>}>
               <ul className="divide-y divide-line2">
                 {d.payroll.runs.map((r) => (
                   <li key={r.id} className="flex items-center gap-3 py-2.5 text-[13px]">
                     <a href={`#/payroll/${r.id}`} className="font-medium text-ink hover:underline">{r.label}</a><Pill status={r.status} />
-                    <span className="ml-auto text-right"><span className="num block text-ink">{inr(r.net)}</span><span className="block text-[11px] text-ink2">net · {r.employees} people</span></span>
+                    <span className="ml-auto text-right"><span className="num block text-ink">{inr(r.net)}</span><span className="block text-xs text-ink2">net · {r.employees} people</span></span>
                   </li>
                 ))}
               </ul>
@@ -132,11 +132,11 @@ export default function Dashboard() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Announcements" right={<a className="text-xs text-s1-ink hover:underline" href="#/announcements">All</a>}>
+        <Panel title="Announcements" right={<a className="inline-flex min-h-6 min-w-6 items-center justify-center text-xs text-s1-ink hover:underline" href="#/announcements">All</a>}>
           {d.announcements.length ? <ul className="divide-y divide-line2">{d.announcements.map((a) => (
-            <li key={a.id} className="py-2.5"><a href={`#/announcements/${a.id}`} className="flex items-center gap-2 text-[13px] text-ink hover:underline">
+            <li key={a.id} className="py-2.5"><a href={`#/announcements/${a.id}`} className="flex min-h-6 items-center gap-2 text-[13px] text-ink hover:underline">
               {a.is_pinned && <Badge tone="accent">Pinned</Badge>}{a.title}</a>
-              <span className="text-[11px] text-ink2">{fmtDate(a.publish_at)} · {a.category}</span></li>
+              <span className="text-xs text-ink2">{fmtDate(a.publish_at)} · {a.category}</span></li>
           ))}</ul> : <p className="text-[13px] text-ink2">No announcements.</p>}
         </Panel>
         <Panel title="Coming up" sub="Holidays, birthdays and work anniversaries">
@@ -149,7 +149,7 @@ export default function Dashboard() {
           ))}</ul> : <p className="text-[13px] text-ink2">Nothing in the next two weeks.</p>}
         </Panel>
       </div>
-      {me.organization.is_sample && <p className="flex items-center gap-2 text-[11px] text-ink3"><SampleBadge /> Every figure on this page comes from fictional sample data.</p>}
+      {me.organization.is_sample && <p className="flex items-center gap-2 text-xs text-ink3"><SampleBadge /> Every figure on this page comes from fictional sample data.</p>}
     </div>
   );
 }
@@ -157,20 +157,25 @@ export default function Dashboard() {
 /** One row under the greeting: search-or-ask (opens Ctrl+K) and, for people who can see the engine, its measured result. */
 function Launcher({ showEngine, canAsk }: { showEngine: boolean; canAsk: boolean }) {
   const h = useApi<{ available: boolean; meta: { simulated: boolean; n_items: number }; comparison: { cost_change_pct: number } }>(showEngine ? "/api/headline" : null).data;
+  const live = useApi<{ days: number; totals: { requests: number; cost_usd: number; saved_pct: number | null; escalated_requests: number } }>(showEngine ? `${V1}/ai/showcase/overview` : null).data;
+  const t = live?.totals;
   return (
     <div className={`grid gap-3 ${showEngine && h?.available ? "lg:grid-cols-[1fr_auto]" : ""}`}>
       <button type="button" onClick={openPalette}
-        className="group flex h-12 items-center gap-3 rounded-xl border border-line bg-panel px-4 text-left transition-colors hover:border-s1/50">
+        className="group flex min-h-12 items-center gap-3 rounded-xl border border-line bg-panel px-4 text-left transition-colors hover:border-s1/50">
         <span className="grid h-7 w-7 place-items-center rounded-lg border border-s1/40 bg-s1/10 text-s1"><Icon name={canAsk ? "sparkle" : "search"} size={13} /></span>
         <span className="min-w-0 flex-1 truncate text-[13.5px] text-ink3 group-hover:text-ink2">{canAsk ? "Ask HR anything, or jump to a page or person…" : "Jump to a page or person…"}</span>
         <span className="hidden items-center gap-1 sm:flex"><Kbd>Ctrl</Kbd><Kbd>K</Kbd></span>
       </button>
       {showEngine && h?.available && (
-        <a href="#/mission" className="group flex h-12 items-center gap-3 rounded-xl border border-line bg-panel px-4 transition-colors hover:border-line-hover">
-          <Icon name="layers" size={14} className="text-s1" />
-          <span className="text-[12.5px] text-ink2">NeuroRoute on {h.meta.n_items} {h.meta.simulated ? "simulated" : "real-model"} questions</span>
-          <span className="num text-[15px] font-semibold text-good">−{Math.abs(Math.round(h.comparison.cost_change_pct))}% cost</span>
-          <span className="inline-flex items-center gap-1 text-[12px] text-s1-ink">Watch<Icon name="chevron" size={11} className="transition-transform group-hover:translate-x-0.5" /></span>
+        <a href="#/neuroroute" className="group flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-s1/30 bg-gradient-to-r from-s1/[0.07] to-panel px-4 py-2.5 transition-colors hover:border-s1/60"
+          aria-label={`NeuroRoute: ${Math.abs(Math.round(h.comparison.cost_change_pct))}% lower cost on ${h.meta.n_items} benchmark questions${t ? `; ${t.requests} AI requests in the last ${live!.days} days` : ""}. Open NeuroRoute live.`}>
+          <span className="inline-flex items-center gap-2 text-[12.5px] font-medium text-ink">
+            <span className="nr-live-dot h-1.5 w-1.5 rounded-full bg-good" aria-hidden />NeuroRoute
+          </span>
+          <span className="whitespace-nowrap text-[12.5px] text-ink2"><span className="num text-[15px] font-semibold text-good-ink">−{Math.abs(Math.round(h.comparison.cost_change_pct))}%</span> cost · {h.meta.n_items} {h.meta.simulated ? "simulated" : "real-model"} questions</span>
+          {t && <span className="whitespace-nowrap text-[12.5px] text-ink2"><span className="num font-semibold text-ink">{t.requests}</span> AI requests · <span className="num text-ink">{usdAuto(t.cost_usd)}</span> spent{t.saved_pct != null && <> · <span className="num text-ink">{Math.round(t.saved_pct * 100)}%</span> under fixed (est.)</>}</span>}
+          <span className="ml-auto inline-flex items-center gap-1 text-[12.5px] text-s1-ink">Open<Icon name="chevron" size={11} className="transition-transform group-hover:translate-x-0.5" /></span>
         </a>
       )}
     </div>
@@ -197,17 +202,17 @@ function MyDay({ me, onChange }: { me: NonNullable<Dash["me"]>; onChange: () => 
       <a href="#/leave" className="rounded-lg border border-line bg-panel px-4 py-3 hover:border-line-hover">
         <div className="flex items-center gap-2 text-xs text-ink2"><Icon name="calendar" size={13} className="text-ink3" />Leave balance</div>
         <div className="mt-1.5 space-y-0.5">{me.balances.slice(0, 3).map((b) => <div key={b.code} className="flex justify-between text-[13px]"><span className="text-ink2">{b.name}</span><span className="num font-medium text-ink">{Number(b.available)}</span></div>)}</div>
-        {me.pending_requests > 0 && <div className="mt-1 text-[11px] text-warn-ink">{me.pending_requests} request(s) waiting for approval</div>}
+        {me.pending_requests > 0 && <div className="mt-1 text-xs text-warn-ink">{me.pending_requests} request(s) waiting for approval</div>}
       </a>
       <a href={me.last_payslip ? `#/payroll/payslip/${me.last_payslip.id}` : "#/payroll"} className="rounded-lg border border-line bg-panel px-4 py-3 hover:border-line-hover">
         <div className="flex items-center gap-2 text-xs text-ink2"><Icon name="wallet" size={13} className="text-ink3" />Latest payslip</div>
-        {me.last_payslip ? <><div className="num mt-1.5 text-[26px] font-semibold leading-none tracking-[-0.03em] text-ink">{inr(me.last_payslip.net_pay)}</div><div className="text-[11px] text-ink2">Net pay · {me.last_payslip.period}</div></> : <div className="mt-1.5 text-[13px] text-ink2">No payslip released yet.</div>}
+        {me.last_payslip ? <><div className="num mt-1.5 text-[26px] font-semibold leading-none tracking-[-0.03em] text-ink">{inr(me.last_payslip.net_pay)}</div><div className="text-xs text-ink2">Net pay · {me.last_payslip.period}</div></> : <div className="mt-1.5 text-[13px] text-ink2">No payslip released yet.</div>}
       </a>
       <div className="rounded-lg border border-line bg-panel px-4 py-3">
         <div className="flex items-center gap-2 text-xs text-ink2"><Icon name="flag" size={13} className="text-ink3" />To do</div>
         <ul className="mt-1.5 space-y-1 text-[13px]">
           {me.tasks.slice(0, 2).map((t, i) => <li key={`t${i}`}><a href="#/onboarding" className="text-ink hover:underline">{t.title}</a></li>)}
-          {me.courses_due.slice(0, 2).map((c, i) => <li key={`c${i}`}><a href="#/learning" className="text-ink hover:underline">{c.title}</a> <span className="text-[11px] text-ink2">due {fmtDate(c.due_date, { day: "numeric", month: "short" })} · {c.progress}%</span></li>)}
+          {me.courses_due.slice(0, 2).map((c, i) => <li key={`c${i}`}><a href="#/learning" className="text-ink hover:underline">{c.title}</a> <span className="text-xs text-ink2">due {fmtDate(c.due_date, { day: "numeric", month: "short" })} · {c.progress}%</span></li>)}
           {me.goals.filter((g) => g.status === "behind").slice(0, 1).map((g, i) => <li key={`g${i}`}><a href="#/performance" className="text-ink hover:underline">{g.title}</a> <Pill status="late" text="Behind" /></li>)}
           {!me.tasks.length && !me.courses_due.length && !me.goals.some((g) => g.status === "behind") && <li className="text-ink2">Nothing pending.</li>}
         </ul>

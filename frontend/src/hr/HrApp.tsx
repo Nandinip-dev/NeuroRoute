@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Icon, type IconName } from "../components/icons";
+import { BrandMark, Icon, type IconName } from "../components/icons";
 import { Badge } from "../components/ui";
 import { useThemeMode } from "../components/themeMode";
 import { ApiError, http, onSignedOut, V1, type Me } from "./api";
@@ -93,7 +93,7 @@ function Shell({ me, onSignOut, onMe }: { me: Me; onSignOut: () => void; onMe: (
           <BrandMark />
           {!narrow && <span className="min-w-0">
             <span className="block truncate text-[14px] font-semibold tracking-[-0.02em] text-ink">SpectoV HR system</span>
-            <span className="block truncate text-[11px] leading-tight text-ink2">{me.organization.name}</span>
+            <span className="block truncate text-xs leading-tight text-ink2">{me.organization.name}</span>
           </span>}
         </a>
         <button type="button" onClick={openPalette} title="Search (Ctrl K)"
@@ -110,14 +110,14 @@ function Shell({ me, onSignOut, onMe }: { me: Me; onSignOut: () => void; onMe: (
             return (
               <div key={n.key}>
                 {head && (narrow ? <div className="mx-2 my-3 h-px bg-line2" aria-hidden />
-                  : <div className="mono mb-1 mt-4 px-2 text-[10px] uppercase tracking-[0.1em] text-ink3">{head}</div>)}
+                  : <div className="mono mb-1 mt-4 px-2 text-xs uppercase tracking-[0.1em] text-ink3">{head}</div>)}
                 <a href={`#/${n.key}`} aria-current={active ? "page" : undefined} title={narrow ? `${n.label}${c ? ` (${c} waiting)` : ""}` : undefined}
                   className={`group relative flex h-8 items-center gap-2.5 rounded-md text-[13.5px] transition-colors ${narrow ? "justify-center" : "px-2"} ${active ? "bg-raised font-medium text-ink" : "text-ink2 hover:bg-raised/70 hover:text-ink"}`}>
                   {active && <span className="absolute inset-y-1.5 -left-2 w-[3px] rounded-r-full bg-s1" aria-hidden />}
                   <Icon name={ICONS[n.key] ?? "dot"} size={15} className={active ? "text-s1" : "text-ink3 group-hover:text-ink2"} />
                   {!narrow && <span className="min-w-0 flex-1 truncate">{n.label}</span>}
                   {c ? (narrow ? <span className="absolute right-1.5 top-1 h-1.5 w-1.5 rounded-full bg-s1" aria-label={`${c} waiting`} />
-                    : <span className="num rounded-full bg-s1/15 px-1.5 text-[10.5px] font-semibold leading-[18px] text-s1-ink" aria-label={`${c} waiting`}>{c}</span>) : null}
+                    : <span className="num rounded-full bg-s1/15 px-1.5 text-xs font-semibold leading-[18px] text-s1-ink" aria-label={`${c} waiting`}>{c}</span>) : null}
                 </a>
               </div>
             );
@@ -125,7 +125,7 @@ function Shell({ me, onSignOut, onMe }: { me: Me; onSignOut: () => void; onMe: (
         </nav>
         <div className="sticky bottom-0 mt-auto space-y-2 bg-panel pb-3 pt-4 shadow-[0_-12px_12px_-4px_var(--color-panel)]">
           {me.organization.is_sample && !narrow && (
-            <div className="flex items-center gap-2 rounded-md border border-warn/30 bg-warn/[0.06] px-2.5 py-1.5 text-[11px] text-ink2"
+            <div className="flex items-center gap-2 rounded-md border border-warn/30 bg-warn/[0.06] px-2.5 py-1.5 text-xs text-ink2"
               title="Every person, salary and document here is fictional demo data.">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-warn" /><span className="truncate"><b className="font-medium text-warn-ink">Sample organisation</b> · fictional data</span>
             </div>
@@ -135,7 +135,7 @@ function Shell({ me, onSignOut, onMe }: { me: Me; onSignOut: () => void; onMe: (
               <Avatar name={me.user.name} size={28} />
               {!narrow && <span className="min-w-0">
                 <span className="block truncate text-[12.5px] font-medium text-ink">{me.user.name}</span>
-                <span className="block truncate text-[11px] text-ink2">{role}</span>
+                <span className="block truncate text-xs text-ink2">{role}</span>
               </span>}
             </a>
             <button type="button" onClick={toggleRail} aria-label={rail ? "Expand sidebar" : "Collapse sidebar"} title={rail ? "Expand sidebar" : "Collapse sidebar"}
@@ -176,14 +176,6 @@ function Shell({ me, onSignOut, onMe }: { me: Me; onSignOut: () => void; onMe: (
 
 const APPROVAL_NAV: Record<string, string> = { leave: "leave", attendance_corrections: "attendance", exits: "onboarding", offers: "recruitment", payroll: "payroll" };
 
-function BrandMark() {
-  return (
-    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
-      <rect width="24" height="24" rx="6" fill="var(--color-s1)" />
-      <path d="M8 15.5c.9.8 2.2 1.3 3.8 1.3 2 0 3.4-1 3.4-2.5 0-3.4-7-1.9-7-5.3C8.2 7.6 9.6 6.7 11.6 6.7c1.4 0 2.6.4 3.4 1.2" stroke="white" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 function Popover({ button, children, label }: { button: ReactNode; children: (close: () => void) => ReactNode; label: string }) {
   const [open, setOpen] = useState(false);
@@ -210,7 +202,7 @@ function Bell() {
   const unread = data?.unread ?? 0;
   return (
     <Popover label={`Notifications${unread ? `, ${unread} unread` : ""}`} button={
-      <span className="relative"><Icon name="bell" size={16} />{unread > 0 && <span className="absolute -right-1.5 -top-1.5 min-w-4 rounded-full bg-crit px-1 text-center text-[10px] font-semibold leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}</span>
+      <span className="relative"><Icon name="bell" size={16} />{unread > 0 && <span className="absolute -right-1.5 -top-1.5 min-w-4 rounded-full bg-crit px-1 text-center text-xs font-semibold leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}</span>
     }>
       {(close) => (
         <div>
@@ -227,7 +219,7 @@ function Bell() {
                   <span className="min-w-0">
                     <span className="block text-[13px] text-ink">{n.title}</span>
                     {n.body && <span className="block truncate text-xs text-ink2">{n.body}</span>}
-                    <span className="block text-[11px] text-ink3">{fmtDateTime(n.created_at)}</span>
+                    <span className="block text-xs text-ink3">{fmtDateTime(n.created_at)}</span>
                   </span>
                 </button>
               </li>
@@ -246,8 +238,8 @@ function UserMenu({ me, onSignOut }: { me: Me; onSignOut: () => void }) {
   return (
     <>
       <Popover label="Account menu" button={<>
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-s1/15 text-[11px] font-semibold text-s1-ink">{ini}</span>
-        <span className="hidden text-left md:block"><span className="block max-w-[160px] truncate text-xs font-medium text-ink">{me.user.name}</span><span className="block max-w-[160px] truncate text-[11px] text-ink2">{role}</span></span>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-s1/15 text-xs font-semibold text-s1-ink">{ini}</span>
+        <span className="hidden text-left md:block"><span className="block max-w-[160px] truncate text-xs font-medium text-ink">{me.user.name}</span><span className="block max-w-[160px] truncate text-xs text-ink2">{role}</span></span>
         <Icon name="down" size={12} className="hidden md:block" />
       </>}>
         {(close) => (

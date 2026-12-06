@@ -33,7 +33,7 @@ export function PathChain({ path }: { path: string }) {
         return (
           <span key={i} className="inline-flex items-center gap-1">
             {i > 0 && <span className="text-ink3">›</span>}
-            <span className={`mono inline-flex items-center gap-1 rounded border px-1 text-[10.5px] ${esc ? "border-warn/40 text-warn-ink" : "border-line text-ink2"}`}>
+            <span className={`mono inline-flex items-center gap-1 rounded border px-1 text-xs ${esc ? "border-warn/40 text-warn-ink" : "border-line text-ink2"}`}>
               {role && <span className="h-2 w-[3px] rounded-sm" style={{ background: ROLE_COLOR[role] }} />}
               {role ? (ROLE_LABEL[role] ?? role).replace(" model", "") : p.replace(/_\d+$/, "").replace("_fallback", "")}
             </span>
@@ -63,7 +63,7 @@ export default function Overview() {
       <ErrorBox error={m.error} onRetry={m.reload} what="Couldn't load the live numbers" />
       {b.data && cmp && ci && (
         <a href="#benchmark" className="group flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-line bg-panel px-4 py-2.5 text-[13px] text-ink2 transition-colors hover:border-line-hover">
-          <span className="hidden text-[11px] font-medium uppercase tracking-[0.08em] text-ink3 sm:inline">Benchmark</span>
+          <span className="hidden text-xs font-medium uppercase tracking-[0.08em] text-ink3 sm:inline">Benchmark</span>
           <span className="min-w-0 basis-full sm:basis-0 sm:flex-1"><Verdict cost={cmp.cost_change_pct} pts={cmp.task_success_change_pts} lo={ci.task_success_diff[1] * 100} hi={ci.task_success_diff[2] * 100} speed={cmp.p50_latency_change_pct} /></span>
           <SourceTag source="test" simulated={b.data.meta.simulated} />
           <Icon name="chevron" size={13} className="text-ink3 group-hover:text-ink" />
@@ -119,7 +119,7 @@ export default function Overview() {
                 onRow={(i) => { window.location.hash = `#executions/${recent.data![i].request_id}`; }}
                 rows={recent.data.map((t) => [
                   <span className="block max-w-[16rem] truncate" title={`${t.query} · ${ago(t.created_at)}`}>{t.query}</span>,
-                  <span className="inline-flex items-center gap-2"><StatusPill status={t.status} />{t.escalations > 0 && <span className="text-[11px] text-warn" title="escalated">↑{t.escalations}</span>}</span>, usdAuto(t.cost_usd), ms(t.latency_ms),
+                  <span className="inline-flex items-center gap-2"><StatusPill status={t.status} />{t.escalations > 0 && <span className="text-xs text-warn" title="escalated">↑{t.escalations}</span>}</span>, usdAuto(t.cost_usd), ms(t.latency_ms),
                 ])} /> : recent.data ? <Empty>No requests yet.</Empty> : <div className="p-4"><PanelSkeleton rows={4} /></div>}
             </Card>
           </div>
